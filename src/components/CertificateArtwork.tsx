@@ -1,18 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import type { CertificateItem } from '../data/portfolioData';
-import { PORTFOLIO_PROFILE } from '../data/portfolioData';
+import { PORTFOLIO_PROFILE } from '@/data/portfolioData';
+import type { CertificateArtworkProps } from '@/types/GlobalTypes';
 
-interface CertificateArtworkProps {
-  certificate: CertificateItem;
-  detailed?: boolean;
-}
-
-/**
- * Renders either the user's swapped [Certificate Image] (when certificate.imageUrl is set)
- * or a crisp high-resolution vector diploma plate with guilloché ocean linework and embossed seal.
- */
 export function CertificateArtwork({ certificate, detailed = false }: CertificateArtworkProps) {
   const [imgError, setImgError] = useState(false);
 
@@ -31,7 +22,6 @@ export function CertificateArtwork({ certificate, detailed = false }: Certificat
 
   return (
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0b2742] via-[#0e3557] to-[#081d33] p-5 sm:p-7 text-[#f0f9ff]">
-      {/* Delicate Architectural Wave Guilloché SVG Backdrop */}
       <svg
         aria-hidden="true"
         viewBox="0 0 480 320"
@@ -74,7 +64,6 @@ export function CertificateArtwork({ certificate, detailed = false }: Certificat
         />
       </svg>
 
-      {/* Top Row: Issuer + Credential ID */}
       <div className="relative z-10 flex items-center justify-between gap-4 border-b border-white/12 pb-3">
         <span className="text-[11px] font-medium tracking-wide text-[#a7dff0]">
           {certificate.issuer}
@@ -84,7 +73,6 @@ export function CertificateArtwork({ certificate, detailed = false }: Certificat
         </span>
       </div>
 
-      {/* Center Diploma Title & Recipient */}
       <div className="relative z-10 my-auto py-4">
         <p className="text-[11px] font-medium text-[#8fd4ea]">Certificate of Distinction</p>
         <h4
@@ -101,7 +89,6 @@ export function CertificateArtwork({ certificate, detailed = false }: Certificat
         )}
       </div>
 
-      {/* Bottom Seal & Date */}
       <div className="relative z-10 flex items-end justify-between gap-4 pt-2">
         <div>
           <p className="text-[11px] text-[#9ecce0]">Issued {certificate.date}</p>
@@ -111,7 +98,6 @@ export function CertificateArtwork({ certificate, detailed = false }: Certificat
             </p>
           )}
         </div>
-        {/* Embossed Emblem Seal */}
         <div
           aria-hidden="true"
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border"

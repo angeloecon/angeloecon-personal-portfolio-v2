@@ -1,12 +1,8 @@
-import { JOURNEY_MILESTONES } from '../data/portfolioData';
+import { JOURNEY_MILESTONES } from '@/data/portfolioData';
 
 export function JourneySection() {
   return (
-    <section
-      id="journey"
-      data-testid="journey-section"
-      className="relative py-28 sm:py-36"
-    >
+    <section id="journey" data-testid="journey-section" className="relative py-28 sm:py-36">
       <div className="mx-auto max-w-[1240px] px-6">
         <div className="max-w-2xl">
           <p className="font-mono text-xs tracking-wide text-[#7cd1ee] tabular-nums">
@@ -20,18 +16,12 @@ export function JourneySection() {
           </p>
         </div>
 
-        {/* Sequential Vertical Timeline with Live Scroll-Tracked Glowing Progress Rail */}
-        <div
-          data-testid="journey-timeline-track"
-          className="relative mt-16 pl-9 sm:pl-14"
-        >
-          {/* Dim Base Track Line */}
+        <div data-testid="journey-timeline-track" className="relative mt-16 pl-9 sm:pl-14">
           <div
             aria-hidden="true"
             className="absolute top-3 bottom-3 left-3 w-[2px] rounded-full bg-cyan-200/15 sm:left-4"
           />
 
-          {/* Glowing Real-Time Scroll Progress Line (scaled via GSAP ScrollTrigger scrub) */}
           <div
             aria-hidden="true"
             data-testid="journey-tracker-line"
@@ -39,7 +29,6 @@ export function JourneySection() {
             style={{ transform: 'scaleY(0)' }}
           />
 
-          {/* Glowing Traveling Active Indicator Dot (moves down rail in real time) */}
           <span
             aria-hidden="true"
             data-testid="journey-tracker-dot"
@@ -53,7 +42,6 @@ export function JourneySection() {
                 data-testid="journey-milestone"
                 className="journey-milestone relative will-change-transform"
               >
-                {/* Static Milestone Node Anchor along the rail */}
                 <span
                   aria-hidden="true"
                   className="absolute -left-[29px] top-3 h-3 w-3 rounded-full border-2 border-[#38e8f5]/75 bg-[#061833] sm:-left-[45px]"
@@ -73,9 +61,7 @@ export function JourneySection() {
                     {item.company}
                   </h3>
 
-                  <p className="mt-1 text-sm font-medium text-[#8cb6cf]">
-                    {item.location}
-                  </p>
+                  <p className="mt-1 text-sm font-medium text-[#8cb6cf]">{item.location}</p>
 
                   <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#bdd6e8] sm:text-[15px]">
                     {item.description}

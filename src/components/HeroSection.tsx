@@ -1,13 +1,9 @@
 'use client';
 
 import { ArrowDown, ArrowDownRight, Compass } from 'lucide-react';
-import { PORTFOLIO_PROFILE } from '../data/portfolioData';
+import { PORTFOLIO_PROFILE } from '@/data/portfolioData';
+import type { HeroSectionProps } from '@/types/GlobalTypes';
 import { HeroHorizonCanvas } from './HeroHorizonCanvas';
-
-interface HeroSectionProps {
-  theme: 'light' | 'dark';
-  onNavigate: (targetSelector: string) => void;
-}
 
 export function HeroSection({ theme, onNavigate }: HeroSectionProps) {
   const isDark = theme === 'dark';
@@ -15,15 +11,12 @@ export function HeroSection({ theme, onNavigate }: HeroSectionProps) {
   return (
     <section
       id="hero"
-      className="relative flex min-h-screen flex-col justify-between overflow-hidden pt-36 pb-28 sm:pt-32 sm:pb-32 lg:pt-32 lg:pb-36"
+      className="relative z-20 flex min-h-screen flex-col justify-between overflow-hidden pt-36 pb-28 sm:pt-32 sm:pb-32 lg:pt-32 lg:pb-36"
     >
-      {/* Distant Sun (Light Mode) / Distant Moon + Stars (Dark Mode) Open Ocean Horizon */}
       <HeroHorizonCanvas theme={theme} />
 
-      {/* Main Content Split: Left Typography + Unobstructed Right Sky & Horizon */}
       <div className="relative z-10 mx-auto my-auto w-full max-w-[1240px] px-6 py-8 lg:py-10">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          {/* Left Column: Bold Name, Subheading & Actions */}
           <div className="lg:col-span-6">
             <p
               className={`hero-animate text-sm font-medium transition-colors duration-500 ${
@@ -93,12 +86,10 @@ export function HeroSection({ theme, onNavigate }: HeroSectionProps) {
             </div>
           </div>
 
-          {/* Right Column: Intentionally Open, Unobstructed Horizon for Distant Sun / Moon */}
           <div aria-hidden="true" className="hidden lg:col-span-6 lg:block" />
         </div>
       </div>
 
-      {/* Minimalist Centered Animated "Scroll Down" Indicator above Lively Waves */}
       <div className="hero-animate relative z-10 flex justify-center pb-2">
         <button
           type="button"
@@ -122,47 +113,47 @@ export function HeroSection({ theme, onNavigate }: HeroSectionProps) {
         </button>
       </div>
 
-      {/* Lively Multi-Layered Rolling Waterline Wave Divider */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-24 overflow-hidden leading-none sm:h-32"
+        data-testid="hero-wave-divider"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 z-20 block h-24 overflow-hidden leading-none sm:h-32"
       >
-        {/* Back Horizon Swell */}
         <svg
-          viewBox="0 0 1600 120"
+          viewBox="0 0 1600 132"
           fill="none"
           preserveAspectRatio="none"
-          className="hero-wave-back absolute bottom-0 -left-[6%] h-full w-[112%]"
+          shapeRendering="geometricPrecision"
+          className="hero-wave-back absolute -bottom-[8px] -left-[6%] block h-[calc(100%+8px)] w-[112%]"
         >
           <path
-            d="M0 58 C200 18, 380 96, 600 50 C820 4, 1020 88, 1260 44 C1400 18, 1510 56, 1600 46 L1600 120 L0 120 Z"
+            d="M0 58 C200 18, 380 96, 600 50 C820 4, 1020 88, 1260 44 C1400 18, 1510 56, 1600 46 L1600 132 L0 132 Z"
             fill={isDark ? 'rgba(18, 72, 108, 0.5)' : 'rgba(34, 166, 194, 0.36)'}
           />
         </svg>
 
-        {/* Mid Rolling Crest */}
         <svg
-          viewBox="0 0 1600 120"
+          viewBox="0 0 1600 132"
           fill="none"
           preserveAspectRatio="none"
-          className="hero-wave-mid absolute bottom-0 -left-[6%] h-[88%] w-[112%]"
+          shapeRendering="geometricPrecision"
+          className="hero-wave-mid absolute -bottom-[8px] -left-[6%] block h-[calc(88%+8px)] w-[112%]"
         >
           <path
-            d="M0 48 C240 96, 460 12, 720 56 C960 98, 1200 18, 1420 56 C1500 70, 1560 58, 1600 48 L1600 120 L0 120 Z"
+            d="M0 48 C240 96, 460 12, 720 56 C960 98, 1200 18, 1420 56 C1500 70, 1560 58, 1600 48 L1600 132 L0 132 Z"
             fill={isDark ? 'rgba(15, 92, 126, 0.68)' : 'rgba(18, 134, 163, 0.58)'}
           />
         </svg>
 
-        {/* Front Underwater Seam Crest */}
         <svg
-          viewBox="0 0 1600 120"
+          viewBox="0 0 1600 132"
           fill="none"
           preserveAspectRatio="none"
-          className="hero-wave-front absolute bottom-0 -left-[6%] h-[74%] w-[112%]"
+          shapeRendering="geometricPrecision"
+          className="hero-wave-front absolute -bottom-[8px] -left-[6%] block h-[calc(74%+8px)] w-[112%]"
         >
           <path
-            d="M0 62 C220 22, 420 98, 680 54 C940 10, 1180 92, 1440 48 C1510 36, 1560 46, 1600 54 L1600 120 L0 120 Z"
-            fill="rgba(14, 108, 135, 0.94)"
+            d="M0 62 C220 22, 420 98, 680 54 C940 10, 1180 92, 1440 48 C1510 36, 1560 46, 1600 54 L1600 132 L0 132 Z"
+            fill="#0e6c87"
           />
         </svg>
       </div>

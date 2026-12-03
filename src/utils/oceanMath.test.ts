@@ -1,16 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  computeAmbientFishLaneSpec,
   computeBubbleTravel,
   computeCursorDepthProfile,
   computeDepthMetrics,
   computeFishPose,
   computePreloaderWaveOffset,
   computeSkyParallax,
+  createRandomBubbleBurst,
   filterGalleryItems,
   validateContactForm,
 } from './oceanMath';
-import { GALLERY_ITEMS } from '../data/portfolioData';
+import { Gallery_Groups_alt, TECH_STACK_BUBBLES } from '../data/portfolioData';
 
 test('computeDepthMetrics maps scroll progress to ocean depth zones accurately', () => {
   const surface = computeDepthMetrics(0);
@@ -52,18 +54,18 @@ test('computeFishPose reacts to scroll direction, velocity, and depth biolumines
   );
 });
 
-test('filterGalleryItems returns expected subsets for All, Journey 1, and Journey 2', () => {
-  const all = filterGalleryItems(GALLERY_ITEMS, 'All');
-  assert.equal(all.length, GALLERY_ITEMS.length);
+test('filterGalleryItems returns expected subsets for All, Educational Trip, and Journal', () => {
+  const all = filterGalleryItems(Gallery_Groups_alt, 'All');
+  assert.equal(all.length, Gallery_Groups_alt.length);
 
-  const j1 = filterGalleryItems(GALLERY_ITEMS, 'Journey 1');
-  assert.ok(j1.length > 0);
-  assert.ok(j1.every((item) => item.category === 'Journey 1'));
+  const trips = filterGalleryItems(Gallery_Groups_alt, 'Educational Trip');
+  assert.ok(trips.length > 0);
+  assert.ok(trips.every((album) => album.category === 'Educational Trip'));
 
-  const j2 = filterGalleryItems(GALLERY_ITEMS, 'Journey 2');
-  assert.ok(j2.length > 0);
-  assert.ok(j2.every((item) => item.category === 'Journey 2'));
-  assert.equal(j1.length + j2.length, all.length);
+  const journals = filterGalleryItems(Gallery_Groups_alt, 'Journal');
+  assert.ok(journals.length > 0);
+  assert.ok(journals.every((album) => album.category === 'Journal'));
+  assert.equal(trips.length + journals.length, all.length);
 });
 
 test('validateContactForm rejects empty or invalid inputs and accepts complete entries', () => {
@@ -135,4 +137,52 @@ test('computeSkyParallax normalizes desktop cursor and drifts gently on touch de
   assert.ok(Math.abs(touchDrift.x) <= 0.45);
   assert.ok(Math.abs(touchDrift.y) <= 0.3);
   assert.ok(touchDrift.x !== 0 || touchDrift.y !== 0);
+});
+
+test('computeAmbientFishLaneSpec yields varied durations and positive left-to-right boost', () => {
+  const upper = computeAmbientFishLaneSpec(0);
+  const deeper = computeAmbientFishLaneSpec(3);
+  assert.ok(upper.durationSec >= 20 && deeper.durationSec > upper.durationSec);
+  assert.ok(upper.scrollBoostPx > 0 && deeper.scrollBoostPx > upper.scrollBoostPx);
+});
+
+test('createRandomBubbleBurst produces dense randomized micro/medium/large bubbles and exact 9 tech items', () => {
+  // Deterministic LCG RNG for repeatable unit assertions
+  let seed = 42;
+  const seededRng = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+
+  const desktopBurst = createRandomBubbleBurst(110, 1440, 820, seededRng);
+  assert.equal(desktopBurst.length, 110);
+
+  const micro = desktopBurst.filter((b) => b.radius * 2 <= 10.1);
+  const large = desktopBurst.filter((b) => b.radius * 2 >= 25.9);
+  assert.ok(micro.length > desktopBurst.length * 0.45, 'Majority of burst should be tiny micro-bubbles');
+  assert.ok(large.length >= 4, 'Should include occasional larger buoyant bubbles');
+
+  assert.ok(desktopBurst.every((b) => b.radius * 2 >= 3 && b.radius * 2 <= 38.5));
+  assert.ok(desktopBurst.every((b) => b.delaySec >= 0 && b.delaySec <= 1.4));
+  assert.ok(desktopBurst.every((b) => b.opacity >= 0.15 && b.opacity <= 0.65));
+
+  const avgMicroSpeed = micro.reduce((s, b) => s + b.velocityY, 0) / micro.length;
+  const avgLargeSpeed = large.reduce((s, b) => s + b.velocityY, 0) / large.length;
+  assert.ok(avgLargeSpeed > avgMicroSpeed, 'Larger bubbles should rise faster than tiny micro-bubbles');
+
+  assert.equal(TECH_STACK_BUBBLES.length, 9);
+  assert.deepEqual(
+    TECH_STACK_BUBBLES.map((t) => t.name),
+    [
+      'TypeScript',
+      'JavaScript',
+      'SQL',
+      'Java',
+      'Express.js',
+      'Next.js',
+      'Postman',
+      'Tailwind CSS',
+      'Firebase',
+    ],
+  );
 });

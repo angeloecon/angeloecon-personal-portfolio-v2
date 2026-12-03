@@ -1,59 +1,17 @@
-/**
-  * @file portfolioData.ts
-  * @description
-  * This file contains centralized data.
- */
+import type {
+  CertificateItem,
+  GalleryAlbum,
+  GalleryCategory,
+  JourneyMilestone,
+  PortfolioProfile,
+  TechBubbleItem,
+} from '@/types/GlobalTypes';
 
-export interface TechBubbleItem {
-  id: string;
-  name: string;
-  category: string;
-  size: 'sm' | 'md' | 'lg';
-  speedFactor: number; // Controls GSAP ScrollTrigger parallax rise speed
-  wobbleAmp: number; // Horizontal drift amplitude in px
-  offsetY: number; // Initial vertical stagger offset
-  shortCode: string;
-}
-
-export interface CertificateItem {
-  id: string;
-  title: string;
-  issuer: string;
-  date: string;
-  credentialId: string;
-  summary: string;
-  accentHex: string;
-  imageUrl?: string;
-}
-
-export interface JourneyMilestone {
-  id: string;
-  date: string;
-  depthTag: string;
-  company: string;
-  location: string;
-  description: string;
-  keylearnings: string[];
-}
-
-export type GalleryCategory = 'All' | 'Journey 1' | 'Journey 2';
-
-export interface GalleryItem {
-  id: string;
-  title: string;
-  category: Exclude<GalleryCategory, 'All'>;
-  year: string;
-  discipline: string;
-  summary: string;
-  imageUrl: string;
-  imageAlt: string;
-}
-
-export const PORTFOLIO_PROFILE = {
+export const PORTFOLIO_PROFILE: PortfolioProfile = {
   name: 'Angelo Econ',
-  role: 'Aspiring Web Developer & Creative Technologist',
+  role: 'Full-Stack Web Developer',
   heroIntro:
-    'Crafting expressive web experiences, tactile 3D worlds, and resilient frontend architecture — from sunlit interfaces at the surface to intricate systems in the deep.',
+    'Building dynamic web applications using React and Next.js, and developing functional mobile apps with Android and Firebase. Actively seeking junior-level opportunities to grow my skills and write clean, efficient code.',
   location: 'Davao, Philippines',
   email: 'econ7341@gmail.com',
   socials: [
@@ -66,104 +24,85 @@ export const PORTFOLIO_PROFILE = {
 
 export const TECH_STACK_BUBBLES: TechBubbleItem[] = [
   {
-    id: 'react',
-    name: 'React',
-    category: 'UI Architecture',
-    size: 'lg',
-    speedFactor: 1.25,
-    wobbleAmp: 18,
-    offsetY: 20,
-    shortCode: 'Re',
-  },
-  {
     id: 'typescript',
     name: 'TypeScript',
-    category: 'Type Systems',
     size: 'lg',
-    speedFactor: 0.9,
-    wobbleAmp: -16,
-    offsetY: 64,
-    shortCode: 'TS',
+    floatAmp: 8,
+    floatDuration: 2.9,
+    floatDelay: 0,
+    desktopOffsetY: 0,
   },
   {
-    id: 'threejs',
-    name: 'Three.js',
-    category: '3D & WebGL',
-    size: 'lg',
-    speedFactor: 1.4,
-    wobbleAmp: 22,
-    offsetY: 10,
-    shortCode: '3D',
-  },
-  {
-    id: 'gsap',
-    name: 'GSAP',
-    category: 'Motion Choreography',
+    id: 'javascript',
+    name: 'JavaScript',
     size: 'md',
-    speedFactor: 1.15,
-    wobbleAmp: -20,
-    offsetY: 48,
-    shortCode: 'GS',
+    floatAmp: 9,
+    floatDuration: 3.3,
+    floatDelay: 0.4,
+    desktopOffsetY: 26,
   },
   {
-    id: 'tailwind',
-    name: 'Tailwind CSS',
-    category: 'Design Systems',
-    size: 'md',
-    speedFactor: 0.85,
-    wobbleAmp: 15,
-    offsetY: 82,
-    shortCode: 'TW',
+    id: 'sql',
+    name: 'SQL',
+    size: 'sm',
+    floatAmp: 7,
+    floatDuration: 2.6,
+    floatDelay: 0.9,
+    desktopOffsetY: 6,
   },
   {
     id: 'java',
     name: 'Java',
-    category: 'Programming Language',
+    size: 'lg',
+    floatAmp: 10,
+    floatDuration: 3.5,
+    floatDelay: 0.25,
+    desktopOffsetY: 32,
+  },
+  {
+    id: 'expressjs',
+    name: 'Express.js',
     size: 'md',
-    speedFactor: 1.35,
-    wobbleAmp: -14,
-    offsetY: 28,
-    shortCode: 'GL',
+    floatAmp: 7,
+    floatDuration: 2.8,
+    floatDelay: 0.7,
+    desktopOffsetY: 12,
   },
   {
     id: 'nextjs',
     name: 'Next.js',
-    category: 'Full-Stack Web',
+    size: 'lg',
+    floatAmp: 8,
+    floatDuration: 3.1,
+    floatDelay: 1.1,
+    desktopOffsetY: 18,
+  },
+  {
+    id: 'postman',
+    name: 'Postman',
+    size: 'sm',
+    floatAmp: 9,
+    floatDuration: 2.7,
+    floatDelay: 0.55,
+    desktopOffsetY: 0,
+  },
+  {
+    id: 'tailwind',
+    name: 'Tailwind CSS',
     size: 'md',
-    speedFactor: 1.0,
-    wobbleAmp: 19,
-    offsetY: 56,
-    shortCode: 'Nx',
+    floatAmp: 8,
+    floatDuration: 3.4,
+    floatDelay: 1.3,
+    desktopOffsetY: 28,
   },
   {
-    id: 'nodejs',
-    name: 'Node.js',
-    category: 'Runtime & APIs',
-    size: 'sm',
-    speedFactor: 1.2,
-    wobbleAmp: -12,
-    offsetY: 16,
-    shortCode: 'Nd',
-  },
-  {
-    id: 'figma',
-    name: 'Figma',
-    category: 'Visual Design',
-    size: 'sm',
-    speedFactor: 0.95,
-    wobbleAmp: 14,
-    offsetY: 74,
-    shortCode: 'Fg',
-  },
-  {
-    id: 'postgresql',
-    name: 'PostgreSQL',
-    category: 'Database Management',
-    size: 'sm',
-    speedFactor: 1.3,
-    wobbleAmp: -17,
-    offsetY: 38,
-    shortCode: 'Vt',
+    id: 'firebase',
+    name: 'Firebase',
+    size: 'lg',
+    floatAmp: 10,
+    floatDuration: 3.0,
+    floatDelay: 0.8,
+    desktopOffsetY: 8,
   },
 ];
 
@@ -177,7 +116,7 @@ export const CERTIFICATES: CertificateItem[] = [
     summary:
       'Completed Networking Basics covering  the basics of computer networking and discover how networks operate.',
     accentHex: '#38bdf8',
-    imageUrl: '/images/certificate_CISCO_Econ.webp'
+    imageUrl: '/images/certificates/certificate_CISCO_Econ.webp',
   },
   {
     id: 'cert-cybersec-foundation',
@@ -188,7 +127,7 @@ export const CERTIFICATES: CertificateItem[] = [
     summary:
       'Completed Web Accessibility & Inclusive Interaction covering the basics of web accessibility, including accessibility principles, inclusive design, and assistive technologies.',
     accentHex: '#2dd4bf',
-    imageUrl: '/images/certificate_coursera_foundation_cybersec_econ.webp'
+    imageUrl: '/images/certificates/certificate_coursera_foundation_cybersec_econ.webp',
   },
   {
     id: 'cert-tech-supp',
@@ -199,50 +138,9 @@ export const CERTIFICATES: CertificateItem[] = [
     summary:
       'Completed Technical Support Fundamentals covering the basics of IT support, including troubleshooting, customer service, networking, operating systems, system administration, and security.',
     accentHex: '#60a5fa',
-    imageUrl: '/images/certificate_coursera_tech_supp_econ.webp'
-  },
-  {
-    id: 'cert-cloud-native',
-    title: 'Full-Stack TypeScript & Cloud Application Design',
-    issuer: 'Open Web Architecture Board',
-    date: 'August 2024',
-    credentialId: 'OWB-2024-7724',
-    summary:
-      'End-to-end engineering covering strict TypeScript architecture, RESTful API design, automated testing suites, and resilient deployment workflows.',
-    accentHex: '#818cf8',
-    // imageUrl: '[Certificate Image]'
+    imageUrl: '/images/certificates/certificate_coursera_tech_supp_econ.webp',
   },
 ];
-
-//  {
-//     id: 'journey-1-2026',
-//     period: '2026',
-//     depthTag: '1,200m · Midnight Zone',
-//     role: 'Lead Creative Frontend Engineer',
-//     organization: 'Pelagic Interactive Studio',
-//     location: 'San Francisco, CA',
-//     description:
-//       'Directing interactive product launches, bespoke Three.js spatial storytelling, and design system engineering for climate-tech and cultural institutions.',
-//     highlights: [
-//       'Shipped 60fps WebGL hero narratives for 14 global product launches',
-//       'Reduced core bundle payload by 42% through modular geometry instancing',
-//     ],
-//   },
-//   {
-//     id: 'journey-2-2025',
-//     period: '2023 — 2025',
-//     depthTag: '1,650m · Bathypelagic',
-//     role: 'Senior UI Engineer & Motion Specialist',
-//     organization: 'Northstar Digital Craft',
-//     location: 'Seattle, WA',
-//     description:
-//       'Architected scroll-driven editorial platforms and component libraries uniting editorial typography with responsive GSAP choreography.',
-//     highlights: [
-//       'Built an accessible 64-component React + TypeScript library adopted by 4 product teams',
-//       'Led motion ergonomics review achieving 99 Lighthouse performance & accessibility scores',
-//     ],
-//   },
-
 
 export const JOURNEY_MILESTONES: JourneyMilestone[] = [
   {
@@ -250,126 +148,177 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     date: '2026',
     depthTag: '1,200m · Midnight Zone',
     company: 'JAIROSOFT INC.',
-    location: 'Davao, Philippines',
-    description:
-      'Learned how passion drives meaningful software solutions.',
+    location: 'Buhangin, Davao City, Davao del Sur, PH',
+    description: 'Learned how passion drives meaningful software solutions.',
     keylearnings: [
       'Agile Workflow',
       'Communication Skill',
       'AI Harnessing',
-    ],
-  },
-  {
-    id: 'journey-2-2025',
-    date: '2025',
-    depthTag: '1,650m · Bathypelagic',
-    company: 'CORALWAVE DIGITAL LABS',
-    location: 'Cebu, Philippines',
-    description:
-      'Explored collaborative product engineering and modern frontend architecture in fast-paced web projects.',
-    keylearnings: [
-      'Component-Driven Design',
-      'Version Control & Code Reviews',
-      'Responsive UI Craft',
-    ],
-  },
-  {
-    id: 'journey-3-2024',
-    date: '2024',
-    depthTag: '2,100m · Deep Shelf',
-    company: 'PACIFIC TECH COLLECTIVE',
-    location: 'Davao, Philippines',
-    description:
-      'Built full-stack academic and community web applications while strengthening problem-solving and debugging habits.',
-    keylearnings: [
-      'REST API Integration',
-      'Database Modeling',
       'Team Collaboration',
     ],
   },
   {
-    id: 'journey-4-2023',
-    date: '2023',
+    id: 'journey-2-2026',
+    date: '2026',
+    depthTag: '1,650m · Bathypelagic',
+    company: 'ACTIVESYSTEM SOFTWARE INC',
+    location: '4F, Landco Building, J.P. Laurel Ave, Poblacion District, Davao City, Davao del Sur, PH',
+    description:
+      'Explored collaborative product engineering and modern frontend architecture in fast-paced web projects.',
+    keylearnings: [
+      'Component-Driven Design',
+      'POS System Integration',
+      'Database Migration',
+    ],
+  },
+  {
+    id: 'journey-3-2026',
+    date: '2026',
+    depthTag: '2,100m · Deep Shelf',
+    company: 'DAVAO CITY CENTRAL COMMUNICATION & EMERGENCY RESPONSE CENTER',
+    location: 'Central 911, Bldg Daang Patnubay, Talomo, Davao City, Davao del Sur, PH',
+    description:
+      'Built full-stack academic and community web applications while strengthening problem-solving and debugging habits.',
+    keylearnings: [
+      'Communication',
+      'Search & Rescue Systems',
+      'Emergency Utility Vehicles',
+    ],
+  },
+  {
+    id: 'journey-4-2026',
+    date: '2026',
     depthTag: '2,600m · Foundation',
-    company: 'DAVAO TECH ACADEMY',
-    location: 'Davao, Philippines',
+    company: 'PUBLIC SAFETY & SECURITY OFFICE (PSSO)',
+    location: 'Daang Patnubay, Talomo, Davao City, Davao del Sur, PH',
     description:
       'Established core computer science fundamentals, web development principles, and interactive interface design.',
     keylearnings: [
-      'Core Programming Fundamentals',
-      'Web Standards & Accessibility',
-      'Creative Problem Solving',
+      'Emergency Response Systems',
+      'Emergency Communication Protocols',
+      'Prevention & Safety Measures',
     ],
   },
 ];
 
-export const GALLERY_CATEGORIES: GalleryCategory[] = ['All', 'Journey 1', 'Journey 2'];
+export const GALLERY_CATEGORIES: GalleryCategory[] = ['All', 'Educational Trip', 'Journal'];
 
-export const GALLERY_ITEMS: GalleryItem[] = [
+export const Gallery_Groups_alt: GalleryAlbum[] = [
   {
-    id: 'gal-coastal-studio',
-    title: 'Coastal Studio Monograph',
-    category: 'Journey 1',
-    year: '2025',
-    discipline: 'Editorial Web · Art Direction',
-    summary:
-      'A sunlit architectural portfolio balancing generous linen whitespace, custom serif display scales, and responsive image choreography.',
-    imageUrl: '/images/gallery_coastal_architecture_1796178517756.jpg',
-    imageAlt: 'Sunlit coastal design studio overlooking turquoise waves with laptop on travertine desk',
+    name: 'Jairosoft Inc. (2026)',
+    thumbnailUrl: '/images/gallery/jairosoft_image_1.webp',
+    category: 'Educational Trip',
+    items: [
+      {
+        id: 'jairosoft_image_1',
+        imageUrl: '/images/gallery/jairosoft_image_1.webp',
+        imageAlt: 'Jairosoft Inc. Image 1',
+      },
+      {
+        id: 'jairosoft_image_2',
+        imageUrl: '/images/gallery/jairosoft_image_2.webp',
+        imageAlt: 'Jairosoft Inc. Image 2',
+      },
+      {
+        id: 'jairosoft_image_3',
+        imageUrl: '/images/gallery/jairosoft_image_3.webp',
+        imageAlt: 'Jairosoft Inc. Image 3',
+      },
+    ],
   },
   {
-    id: 'gal-tidal-system',
-    title: 'Tidal Design Token Atlas',
-    category: 'Journey 1',
-    year: '2025',
-    discipline: 'Design System · Brand Identity',
-    summary:
-      'A modular oceanic color and material language translating frosted sea-glass translucency and limestone warmth into reusable UI primitives.',
-    imageUrl: '/images/gallery_tidal_design_system_1796178517789.jpg',
-    imageAlt: 'Curated oceanic color swatches, frosted sea-glass prisms, and brass dividers on limestone',
+    name: 'ActiveSystem Software Inc (2026)',
+    thumbnailUrl: '/images/gallery/active_system_image_1.webp',
+    category: 'Educational Trip',
+    items: [
+      {
+        id: 'active_system_image_1',
+        imageUrl: '/images/gallery/active_system_image_1.webp',
+        imageAlt: 'ActiveSystem Inc. Image 1',
+      },
+    ],
   },
   {
-    id: 'gal-reef-cartography',
-    title: 'Reef Topographic Visualizer',
-    category: 'Journey 1',
-    year: '2024',
-    discipline: 'Data Storytelling · Cartography',
-    summary:
-      'Interactive aerial reef exploration pairing shallow tidal elevation maps with fluid pan-and-zoom storytelling.',
-    imageUrl: '/images/gallery_reef_cartography_1796178519670.jpg',
-    imageAlt: 'Overhead aerial view of sunlit coral reef sandbars and turquoise tidal channels',
+    name: 'Davao City Central Communication & Emergency Response Center (2026)',
+    thumbnailUrl: '/images/gallery/dccc_image_1.webp',
+    category: 'Educational Trip',
+    items: [
+      {
+        id: 'dccc_image_1',
+        imageUrl: '/images/gallery/dccc_image_1.webp',
+        imageAlt: 'Davao City Central Communication & Emergency Response Center Image 1',
+      },
+      {
+        id: 'dccc_image_2',
+        imageUrl: '/images/gallery/dccc_image_2.webp',
+        imageAlt: 'Davao City Central Communication & Emergency Response Center Image 2',
+      },
+    ],
   },
   {
-    id: 'gal-webgl-waves',
-    title: 'Pelagic Glass Wave Study',
-    category: 'Journey 2',
-    year: '2025',
-    discipline: 'Three.js · Procedural Shaders',
-    summary:
-      'Sculptural WebGL experiment modeling caustic refractions and translucent glass ribbons suspended in twilight indigo space.',
-    imageUrl: '/images/gallery_webgl_wave_study_1796178521212.jpg',
-    imageAlt: 'Sculptural translucent glass ocean wave ribbons suspended in deep twilight navy space',
+    name: 'Public Safety & Security Office (2026)',
+    thumbnailUrl: '/images/gallery/psso_image_1.webp',
+    category: 'Educational Trip',
+    items: [
+      {
+        id: 'psso_image_1',
+        imageUrl: '/images/gallery/psso_image_1.webp',
+        imageAlt: 'Public Safety & Security Office Inc. Image 1',
+      },
+      {
+        id: 'psso_image_2',
+        imageUrl: '/images/gallery/psso_image_2.webp',
+        imageAlt: 'Public Safety & Security Office Inc. Image 2',
+      },
+    ],
   },
   {
-    id: 'gal-abyssal-acoustics',
-    title: 'Abyssal Acoustics Archive',
-    category: 'Journey 2',
-    year: '2024',
-    discipline: 'Interactive Audio · Deep Sea UI',
-    summary:
-      'Atmospheric nocturnal showcase capturing deep-sea bioluminescent rhythms with restrained dark-mode typography and micro-interactions.',
-    imageUrl: '/images/gallery_abyssal_acoustics_1796178522464.jpg',
-    imageAlt: 'Translucent deep-sea jellyfish drifting in midnight indigo water with soft cyan filaments',
+    name: 'Learning Journal',
+    thumbnailUrl: '/images/gallery/learning_journal_image_1.webp',
+    category: 'Journal',
+    items: [
+      {
+        id: 'journal_image_1',
+        imageUrl: '/images/gallery/learning_journal_image_1.webp',
+        imageAlt: 'Learning Journal Image 1',
+      },
+      {
+        id: 'journal_image_2',
+        imageUrl: '/images/gallery/learning_journal_image_2.webp',
+        imageAlt: 'Learning Journal Image 2',
+      },
+      {
+        id: 'journal_image_3',
+        imageUrl: '/images/gallery/learning_journal_image_3.webp',
+        imageAlt: 'Learning Journal Image 3',
+      },
+      {
+        id: 'journal_image_4',
+        imageUrl: '/images/gallery/learning_journal_image_4.webp',
+        imageAlt: 'Learning Journal Image 4',
+      },
+    ],
   },
   {
-    id: 'gal-bathymetry-atlas',
-    title: 'Bathymetry Relief Exhibition',
-    category: 'Journey 2',
-    year: '2024',
-    discipline: 'Spatial Installation · Digital Twin',
-    summary:
-      'Digital companion to a layered slate and brushed-brass ocean trench relief sculpture, translating depth contours into tactile scroll choreography.',
-    imageUrl: '/images/gallery_bathymetry_atlas_1796178516260.jpg',
-    imageAlt: 'Illuminated dark indigo bathymetric ocean contour relief sculpture in slate and brass',
+    name: 'Davao Trip Extra (2026)',
+    thumbnailUrl: '/images/gallery/davao_trip_extra_image_1.webp',
+    category: 'Educational Trip',
+    items: [
+      {
+        id: 'davao_trip_image_1',
+        imageUrl: '/images/gallery/davao_trip_extra_image_1.webp',
+        imageAlt: 'Davao Trip Extra Image 1',
+      },
+      {
+        id: 'davao_trip_image_2',
+        imageUrl: '/images/gallery/davao_trip_extra_image_2.webp',
+        imageAlt: 'Davao Trip Extra Image 2',
+      },
+      {
+        id: 'davao_trip_image_3',
+        imageUrl: '/images/gallery/davao_trip_extra_image_3.webp',
+        imageAlt: 'Davao Trip Extra Image 3',
+      },
+    ],
   },
 ];

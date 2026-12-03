@@ -1,43 +1,27 @@
-import { TECH_STACK_BUBBLES, type TechBubbleItem } from '../data/portfolioData';
-import { computeBubbleTravel } from '../utils/oceanMath';
-
-const SIZE_CLASSES: Record<TechBubbleItem['size'], string> = {
-  lg: 'h-36 w-36 sm:h-44 sm:w-44 lg:h-48 lg:w-48',
-  md: 'h-32 w-32 sm:h-36 sm:w-36 lg:h-40 lg:w-40',
-  sm: 'h-28 w-28 sm:h-32 sm:w-32 lg:h-36 lg:w-36',
-};
-
-// Curated organic vertical & horizontal scatter offsets across the tall underwater field
-// so bubbles feel naturally suspended without overlapping each other on desktop or mobile.
-const SCATTER_OFFSETS: Array<{ desktopTop: string; align: string }> = [
-  { desktopTop: 'lg:mt-8', align: 'justify-self-start sm:justify-self-center' },
-  { desktopTop: 'lg:mt-36', align: 'justify-self-end sm:justify-self-center' },
-  { desktopTop: 'lg:mt-14', align: 'justify-self-center' },
-  { desktopTop: 'lg:mt-52', align: 'justify-self-start sm:justify-self-center' },
-  { desktopTop: 'lg:mt-24', align: 'justify-self-end sm:justify-self-center' },
-  { desktopTop: 'lg:mt-64', align: 'justify-self-center' },
-  { desktopTop: 'lg:mt-20', align: 'justify-self-start sm:justify-self-center' },
-  { desktopTop: 'lg:mt-56', align: 'justify-self-end sm:justify-self-center' },
-  { desktopTop: 'lg:mt-16', align: 'justify-self-center' },
-  { desktopTop: 'lg:mt-48', align: 'justify-self-center' },
-];
+import {
+  BUBBLE_SIZE_CLASSES,
+  DESKTOP_STAGGER_CLASSES,
+} from '@/constants/oceanVisuals';
+import { TECH_STACK_BUBBLES } from '@/data/portfolioData';
+import { TechBubbleBurstCanvas } from './TechBubbleBurstCanvas';
+import { TechIcon } from './TechIcons';
 
 export function TechStackSection() {
   return (
     <section
       id="tech-stack"
       data-testid="tech-stack-section"
-      className="relative min-h-[155vh] lg:min-h-[180vh] overflow-hidden bg-gradient-to-b from-[#0e6c87]/94 via-transparent to-transparent pt-28 pb-36 sm:pt-36 sm:pb-44"
+      className="tech-stack-ocean-bg relative z-10 -mt-[3px] flex min-h-[90vh] flex-col justify-center overflow-hidden py-24 sm:py-32"
     >
-      {/* Subtle Sunlit Underwater Caustic Rays (dissolving cleanly into teal) */}
       <div
         aria-hidden="true"
-        className="caustic-rays pointer-events-none absolute inset-x-0 top-0 h-96 opacity-85"
+        className="caustic-rays pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-80"
       />
 
-      <div className="relative mx-auto max-w-[1240px] px-6">
-        {/* Clean Header — Title only, zero subheading paragraph */}
-        <div>
+      <TechBubbleBurstCanvas />
+
+      <div className="relative z-10 mx-auto w-full max-w-[1240px] px-6">
+        <div className="mb-14 sm:mb-18">
           <p className="font-mono text-xs tracking-wide text-[#9ce8f5] tabular-nums">
             01 · Sunlight Zone · 200m
           </p>
@@ -46,33 +30,38 @@ export function TechStackSection() {
           </h2>
         </div>
 
-        {/* Tall Organically Scattered Glassmorphic Bubble Field */}
         <div
           data-testid="tech-bubbles-grid"
-          className="mt-24 grid grid-cols-2 items-start gap-x-6 gap-y-20 sm:grid-cols-3 sm:gap-y-28 lg:mt-32 lg:grid-cols-5 lg:gap-x-8 lg:gap-y-36"
+          className="mx-auto grid max-w-[980px] grid-cols-3 items-start justify-items-center gap-x-4 gap-y-9 md:flex md:flex-wrap md:justify-center md:gap-x-5 md:gap-y-10 lg:gap-x-7 lg:gap-y-11"
         >
-          {TECH_STACK_BUBBLES.map((tech, index) => {
-            const scatter = SCATTER_OFFSETS[index % SCATTER_OFFSETS.length];
-            const travelY = computeBubbleTravel(tech.speedFactor);
+          {TECH_STACK_BUBBLES.map((tech) => {
+            const staggerClass = DESKTOP_STAGGER_CLASSES[tech.desktopOffsetY] ?? 'lg:mt-0';
             return (
               <div
                 key={tech.id}
                 data-testid={`tech-bubble-${tech.id}`}
-                data-travel={travelY}
-                data-wobble={tech.wobbleAmp}
-                className={`tech-bubble-wrap flex items-center justify-center will-change-transform ${scatter.align} ${scatter.desktopTop}`}
+                className={`tech-bubble-wrap flex flex-col items-center will-change-transform md:w-[126px] lg:w-[168px] ${staggerClass}`}
               >
                 <div
-                  className={`tech-bubble-inner ocean-bubble relative flex flex-col items-center justify-center rounded-full p-4 text-center transition-transform duration-300 hover:scale-105 ${SIZE_CLASSES[tech.size]}`}
+                  data-float-amp={tech.floatAmp}
+                  data-float-duration={tech.floatDuration}
+                  data-float-delay={tech.floatDelay}
+                  className="tech-bubble-float group flex flex-col items-center will-change-transform"
                 >
-                  <span className="font-mono text-xs font-medium tracking-wider text-[#b6f4ff]">
-                    {tech.shortCode}
-                  </span>
-                  <span className="mt-1.5 font-display text-base font-semibold leading-tight text-white sm:text-lg">
+                  <div
+                    tabIndex={0}
+                    role="img"
+                    aria-label={tech.name}
+                    title={tech.name}
+                    className={`ocean-bubble tech-icon-bubble relative flex items-center justify-center rounded-full p-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#38e8f5] ${BUBBLE_SIZE_CLASSES[tech.size]}`}
+                  >
+                    <TechIcon
+                      icon={tech.id}
+                      className="h-8 w-8 sm:h-10 sm:w-10 transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <span className="mt-3 text-center text-xs font-medium tracking-wide text-[#d4f4ff]/90 transition-colors duration-200 group-hover:text-white">
                     {tech.name}
-                  </span>
-                  <span className="mt-1 text-[11px] leading-tight text-[#d0f3fb]/85">
-                    {tech.category}
                   </span>
                 </div>
               </div>

@@ -25,9 +25,9 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ['400', '500'],
 });
 
-const SITE_TITLE = 'Pelagic — Ocean Portfolio';
+const SITE_TITLE = 'Angelo F. E | Personal Portfolio';
 const SITE_DESCRIPTION =
-  'An interactive ocean-themed personal portfolio descending from a sunlit 3D tropical island surface down into the bioluminescent abyss.';
+  'My personal portfolio showcasing my projects, skills, and experiences in web development and design. Explore my work and learn more about me.';
 
 export const metadata: Metadata = {
   title: SITE_TITLE,

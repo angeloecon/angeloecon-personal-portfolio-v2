@@ -1,50 +1,32 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowUpRight, X } from 'lucide-react';
-import { CERTIFICATES, type CertificateItem } from '../data/portfolioData';
+import { CERTIFICATES } from '@/data/portfolioData';
+import { useModalDialog } from '@/hooks/useModalDialog';
+import type { CertificateItem, CertificatesSectionProps } from '@/types/GlobalTypes';
 import { CertificateArtwork } from './CertificateArtwork';
-
-interface CertificatesSectionProps {
-  onModalOpenChange?: (isOpen: boolean) => void;
-}
 
 export function CertificatesSection({ onModalOpenChange }: CertificatesSectionProps) {
   const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const lastFocusedRef = useRef<HTMLButtonElement | null>(null);
 
-  useEffect(() => {
-    if (!selectedCert) {
-      onModalOpenChange?.(false);
-      return;
-    }
+  const handleClose = useCallback(() => {
+    setSelectedCert(null);
+  }, []);
 
-    onModalOpenChange?.(true);
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setSelectedCert(null);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    // Move focus to the close button for keyboard accessibility
-    closeButtonRef.current?.focus();
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      onModalOpenChange?.(false);
-      lastFocusedRef.current?.focus();
-    };
-  }, [selectedCert, onModalOpenChange]);
+  useModalDialog({
+    isOpen: Boolean(selectedCert),
+    onClose: handleClose,
+    onModalOpenChange,
+    closeButtonRef,
+    lastFocusedRef,
+  });
 
   return (
-    <section
-      id="certificates"
-      className="relative overflow-hidden py-24 sm:py-32"
-    >
+    <section id="certificates" className="relative overflow-hidden py-24 sm:py-32">
       <div className="mx-auto max-w-[1240px] px-6">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
@@ -63,7 +45,6 @@ export function CertificatesSection({ onModalOpenChange }: CertificatesSectionPr
           </p>
         </div>
 
-        {/* Interlacing 2-column Staggered Grid */}
         <div className="mt-14 grid grid-cols-1 gap-7 md:grid-cols-2 lg:gap-9">
           {CERTIFICATES.map((cert, index) => {
             const side = index % 2 === 0 ? 'left' : 'right';
@@ -84,12 +65,10 @@ export function CertificatesSection({ onModalOpenChange }: CertificatesSectionPr
                   aria-label={`Inspect certificate: ${cert.title} from ${cert.issuer}`}
                   className="group block w-full overflow-hidden rounded-2xl border border-cyan-200/16 bg-[#072642]/70 text-left transition-all duration-200 hover:border-cyan-200/40 hover:-translate-y-1 cursor-pointer"
                 >
-                  {/* Visual Diploma Plate Preview */}
                   <div className="aspect-[16/10] w-full overflow-hidden border-b border-white/10">
                     <CertificateArtwork certificate={cert} />
                   </div>
 
-                  {/* Clean Editorial Metadata Footer (Zero Pills) */}
                   <div className="p-6">
                     <div className="flex items-center justify-between gap-4">
                       <p className="text-xs font-medium text-[#8ad9ee]">
@@ -120,7 +99,6 @@ export function CertificatesSection({ onModalOpenChange }: CertificatesSectionPr
         </div>
       </div>
 
-      {/* Dedicated Top-Level Modal Layer (Portaled to document.body outside Locomotive Scroll) */}
       {selectedCert &&
         typeof document !== 'undefined' &&
         createPortal(
@@ -130,13 +108,12 @@ export function CertificatesSection({ onModalOpenChange }: CertificatesSectionPr
             aria-labelledby="certificate-modal-title"
             data-testid="certificate-modal"
             className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-[#020814]/84 p-4 sm:p-6"
-            onClick={() => setSelectedCert(null)}
+            onClick={handleClose}
           >
             <div
               className="relative my-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-cyan-200/25 bg-[#061c34] text-[#eef8ff] shadow-[0_24px_80px_rgba(0,0,0,0.65)]"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Modal Header */}
               <div className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-4">
                 <div>
                   <p className="text-xs font-medium text-[#84d8ee]">
@@ -158,14 +135,13 @@ export function CertificatesSection({ onModalOpenChange }: CertificatesSectionPr
                   ref={closeButtonRef}
                   type="button"
                   aria-label="Close certificate modal"
-                  onClick={() => setSelectedCert(null)}
+                  onClick={handleClose}
                   className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white transition-colors hover:bg-white/15 cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              {/* Full Certificate Image / Vector Diploma Plate */}
               <div className="p-6">
                 <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-cyan-200/20">
                   <CertificateArtwork certificate={selectedCert} detailed />
@@ -183,7 +159,7 @@ export function CertificatesSection({ onModalOpenChange }: CertificatesSectionPr
                   </span>
                   <button
                     type="button"
-                    onClick={() => setSelectedCert(null)}
+                    onClick={handleClose}
                     className="rounded-lg bg-[#38e8f5] px-4 py-2 text-xs font-semibold text-[#031322] transition-colors hover:bg-[#6ff0fa] cursor-pointer"
                   >
                     Close Preview

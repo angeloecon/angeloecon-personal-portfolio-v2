@@ -1,32 +1,18 @@
 'use client';
 
-import { useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
-import { PORTFOLIO_PROFILE } from '../data/portfolioData';
-
-interface NavbarProps {
-  isLightSurface: boolean;
-  theme: 'light' | 'dark';
-  onToggleTheme: () => void;
-  onNavigate: (targetSelector: string) => void;
-}
-
-const NAV_LINKS = [
-  { label: 'Tech Stack', href: '#tech-stack' },
-  { label: 'Certificates', href: '#certificates' },
-  { label: 'Journey', href: '#journey' },
-  { label: 'Gallery', href: '#gallery' },
-  { label: 'Contact', href: '#contact' },
-];
+import { useState, type MouseEvent } from 'react';
+import { Menu, X } from 'lucide-react';
+import { NAV_LINKS } from '@/constants/navigation';
+import { PORTFOLIO_PROFILE } from '@/data/portfolioData';
+import type { NavbarProps } from '@/types/GlobalTypes';
+import { ThemePillToggle } from './ThemePillToggle';
 
 export function Navbar({ isLightSurface, theme, onToggleTheme, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  // Light navbar applies only when at the daytime sunlit Surface
   const useLightBar = isLightSurface && theme === 'light';
 
   const handleLinkClick = (
-    event: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
+    event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
     href: string,
   ) => {
     event.preventDefault();
@@ -43,7 +29,6 @@ export function Navbar({ isLightSurface, theme, onToggleTheme, onNavigate }: Nav
       }`}
     >
       <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-8 px-6">
-        {/* Single-line Brand Wordmark */}
         <a
           href="#hero"
           onClick={(e) => handleLinkClick(e, '#hero')}
@@ -52,7 +37,6 @@ export function Navbar({ isLightSurface, theme, onToggleTheme, onNavigate }: Nav
           {PORTFOLIO_PROFILE.name}
         </a>
 
-        {/* 5 Concise Single-Line Navigation Links */}
         <nav
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-7 text-sm font-medium"
@@ -73,26 +57,8 @@ export function Navbar({ isLightSurface, theme, onToggleTheme, onNavigate }: Nav
           ))}
         </nav>
 
-        {/* Light/Dark Mode Toggle (Sun & Moon) + Primary CTA + Mobile Toggle */}
         <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={theme === 'light' ? 'Switch to dark night mode' : 'Switch to light day mode'}
-            aria-pressed={theme === 'dark'}
-            title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border transition-colors duration-200 cursor-pointer ${
-              useLightBar
-                ? 'border-[#0a2540]/15 bg-white/60 text-[#0a2d4d] hover:bg-white/90'
-                : 'border-cyan-200/20 bg-white/8 text-[#9ceef9] hover:bg-white/15 hover:text-white'
-            }`}
-          >
-            {theme === 'light' ? (
-              <Moon className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Sun className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
+          <ThemePillToggle theme={theme} onToggle={onToggleTheme} />
 
           <button
             type="button"
@@ -122,7 +88,6 @@ export function Navbar({ isLightSurface, theme, onToggleTheme, onNavigate }: Nav
         </div>
       </div>
 
-      {/* Mobile Dropdown Drawer */}
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
