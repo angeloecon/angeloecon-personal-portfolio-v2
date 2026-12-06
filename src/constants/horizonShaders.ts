@@ -1,19 +1,85 @@
 export const HORIZON_WATER_WIDTH = 40;
 
 export const SUN_GLOW_STOPS: Array<[number, string]> = [
-  [0, 'rgba(255, 252, 232, 1)'],
-  [0.18, 'rgba(255, 239, 184, 0.92)'],
-  [0.42, 'rgba(255, 214, 132, 0.44)'],
-  [0.72, 'rgba(255, 198, 120, 0.12)'],
-  [1, 'rgba(255, 198, 120, 0)'],
+  [0, 'rgba(255, 243, 194, 0.72)'],
+  [0.24, 'rgba(254, 219, 126, 0.44)'],
+  [0.5, 'rgba(253, 224, 148, 0.18)'],
+  [0.78, 'rgba(255, 246, 218, 0.04)'],
+  [1, 'rgba(255, 246, 218, 0)'],
 ];
 
 export const MOON_GLOW_STOPS: Array<[number, string]> = [
-  [0, 'rgba(220, 244, 255, 0.65)'],
-  [0.32, 'rgba(136, 206, 245, 0.32)'],
-  [0.65, 'rgba(66, 148, 204, 0.1)'],
-  [1, 'rgba(40, 110, 175, 0)'],
+  [0, 'rgba(226, 245, 255, 0.54)'],
+  [0.3, 'rgba(168, 226, 252, 0.28)'],
+  [0.62, 'rgba(102, 204, 246, 0.1)'],
+  [1, 'rgba(56, 174, 232, 0)'],
 ];
+
+export const CELESTIAL_SPHERE_VERTEX_SHADER = `
+  varying vec2 vUv;
+  varying vec3 vViewNormal;
+  varying vec3 vViewPosition;
+  void main() {
+    vUv = uv;
+    vViewNormal = normalize(normalMatrix * normal);
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    vViewPosition = -mvPosition.xyz;
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+
+export const CARTOON_MOON_FRAGMENT_SHADER = `
+  uniform sampler2D uMap;
+  uniform float uOpacity;
+  varying vec2 vUv;
+  varying vec3 vViewNormal;
+  varying vec3 vViewPosition;
+
+  void main() {
+    vec4 tex = texture2D(uMap, vUv);
+    vec3 n = normalize(vViewNormal);
+    vec3 viewDir = normalize(vViewPosition);
+    float ndotv = clamp(dot(n, viewDir), 0.0, 1.0);
+
+    float softLight = dot(n, normalize(vec3(-0.36, 0.42, 0.83)));
+    float cartoonWrap = mix(0.86, 1.04, smoothstep(-0.35, 0.82, softLight));
+    vec3 col = tex.rgb * cartoonWrap;
+
+    float rimLift = pow(1.0 - ndotv, 2.8) * 0.14;
+    col = mix(col, vec3(0.92, 0.96, 1.0), rimLift);
+
+    float edgeAlpha = smoothstep(0.0, 0.10, ndotv);
+    float alpha = edgeAlpha * uOpacity;
+    if (alpha <= 0.004) discard;
+    gl_FragColor = vec4(col, alpha);
+    #include <colorspace_fragment>
+  }
+`;
+
+export const CARTOON_SUN_FRAGMENT_SHADER = `
+  uniform sampler2D uMap;
+  uniform float uOpacity;
+  varying vec2 vUv;
+  varying vec3 vViewNormal;
+  varying vec3 vViewPosition;
+
+  void main() {
+    vec4 tex = texture2D(uMap, vUv);
+    vec3 n = normalize(vViewNormal);
+    vec3 viewDir = normalize(vViewPosition);
+    float ndotv = clamp(dot(n, viewDir), 0.0, 1.0);
+
+    float warmWrap = mix(0.95, 1.06, smoothstep(0.12, 0.95, ndotv));
+    vec3 col = tex.rgb * warmWrap;
+    col = mix(col, vec3(1.0, 0.91, 0.45), pow(1.0 - ndotv, 2.0) * 0.25);
+
+    float fuzzyEdge = smoothstep(0.0, 0.26, ndotv);
+    float alpha = fuzzyEdge * uOpacity;
+    if (alpha <= 0.004) discard;
+    gl_FragColor = vec4(col, alpha);
+    #include <colorspace_fragment>
+  }
+`;
 
 export const NIGHT_SKY_VERTEX_SHADER = `
   varying vec2 vUv;

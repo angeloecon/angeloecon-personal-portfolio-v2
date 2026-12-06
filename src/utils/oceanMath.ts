@@ -1,12 +1,17 @@
-export { clamp } from './math';
+export { DEPTH_GAUGE_STOPS } from '@/constants/navigation';
+export { clamp, computeEquirectangularXScale } from './math';
 export {
   computeCursorDepthProfile,
   computeDepthMetrics,
   computeFishPose,
+  computeMinorTickPercents,
+  formatDepthMeters,
+  resolveActiveDepthStop,
 } from './oceanDepth';
 export {
   computeAmbientFishLaneSpec,
   computeBubbleTravel,
+  computePlanetarySpinStep,
   computePreloaderWaveOffset,
   computeSkyParallax,
   createRandomBubbleBurst,
@@ -20,6 +25,7 @@ export type {
   ContactFormValidation,
   ContactFormValues,
   CursorDepthProfile,
+  DepthGaugeStop,
   DepthMetrics,
   FishPose,
   OceanZoneKey,

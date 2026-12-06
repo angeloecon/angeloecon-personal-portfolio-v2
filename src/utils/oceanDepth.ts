@@ -127,3 +127,35 @@ export function computeCursorDepthProfile(rawProgress: number): CursorDepthProfi
     ringOpacity,
   };
 }
+
+export function formatDepthMeters(meters: number): string {
+  const safe = Math.round(clamp(meters, 0, 4000));
+  return `${safe.toLocaleString('en-US')}m`;
+}
+
+export function resolveActiveDepthStop(rawProgress: number): string {
+  const progress = clamp(rawProgress, 0, 1);
+  if (progress < 0.08) return 'hero';
+  if (progress < 0.26) return 'tech-stack';
+  if (progress < 0.46) return 'certificates';
+  if (progress < 0.68) return 'journey';
+  if (progress < 0.88) return 'gallery';
+  return 'contact';
+}
+
+export function computeMinorTickPercents(
+  stopCount: number,
+  minorTicksPerSegment: number,
+): number[] {
+  const ticks: number[] = [];
+  const totalSegments = Math.max(stopCount - 1, 1);
+  for (let seg = 0; seg < totalSegments; seg += 1) {
+    const startPct = (seg / totalSegments) * 100;
+    const endPct = ((seg + 1) / totalSegments) * 100;
+    for (let sub = 1; sub <= minorTicksPerSegment; sub += 1) {
+      const frac = sub / (minorTicksPerSegment + 1);
+      ticks.push(startPct + (endPct - startPct) * frac);
+    }
+  }
+  return ticks;
+}

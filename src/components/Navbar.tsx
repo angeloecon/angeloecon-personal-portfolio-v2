@@ -1,127 +1,100 @@
 'use client';
 
-import { useState, type MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { Menu, X } from 'lucide-react';
-import { NAV_LINKS } from '@/constants/navigation';
 import { PORTFOLIO_PROFILE } from '@/data/portfolioData';
+import { useMobileNavMenu } from '@/hooks/useMobileNavMenu';
 import type { NavbarProps } from '@/types/GlobalTypes';
+import { DepthGaugeRail } from './DepthGaugeRail';
+import { MobileNavOverlay } from './MobileNavOverlay';
 import { ThemePillToggle } from './ThemePillToggle';
 
-export function Navbar({ isLightSurface, theme, onToggleTheme, onNavigate }: NavbarProps) {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const useLightBar = isLightSurface && theme === 'light';
+export function Navbar({
+  isLightSurface,
+  theme,
+  depthMeters,
+  activeSectionId,
+  onToggleTheme,
+  onNavigate,
+  onMobileMenuOpenChange,
+}: NavbarProps) {
+  const { mobileOpen, toggleMobileOpen, closeMobileOpen } =
+    useMobileNavMenu(onMobileMenuOpenChange);
 
-  const handleLinkClick = (
+  const isSunlitSurface = isLightSurface && theme === 'light';
+
+  const handleNavigateClick = (
     event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
     href: string,
   ) => {
     event.preventDefault();
-    setMobileOpen(false);
+    if (mobileOpen) {
+      closeMobileOpen();
+      window.requestAnimationFrame(() => {
+        onNavigate(href);
+      });
+      return;
+    }
     onNavigate(href);
   };
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-500 ${
-        useLightBar
-          ? 'bg-[#dcf3fb]/92 text-[#0a2540] border-b border-[#0a2540]/10'
-          : 'bg-[#041124]/90 text-[#eaf6ff] border-b border-cyan-200/12'
-      }`}
-    >
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-8 px-6">
+    <>
+      <header
+        data-testid="floating-top-corners"
+        className="pointer-events-none fixed top-0 left-0 right-0 z-[5000] flex items-center justify-between px-5 py-5 sm:px-7 sm:py-5"
+      >
         <a
           href="#hero"
-          onClick={(e) => handleLinkClick(e, '#hero')}
-          className="font-display text-lg font-bold tracking-tight whitespace-nowrap shrink-0"
+          aria-label={`${PORTFOLIO_PROFILE.name} — Back to 0m Surface`}
+          onClick={(e) => handleNavigateClick(e, '#hero')}
+          className={`pointer-events-auto inline-flex items-center font-display text-base font-bold tracking-tight whitespace-nowrap transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400 sm:text-lg ${
+            isSunlitSurface
+              ? 'text-[#07233b] [text-shadow:0_1px_12px_rgba(220,243,251,0.85)] hover:text-[#0b4768]'
+              : 'text-[#f3fbff] [text-shadow:0_2px_14px_rgba(2,10,24,0.72)] hover:text-[#7ef2fc]'
+          }`}
         >
-          {PORTFOLIO_PROFILE.name}
+          <span>{PORTFOLIO_PROFILE.name}</span>
         </a>
 
-        <nav
-          aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium"
-        >
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={(e) => handleLinkClick(e, link.href)}
-              className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-0 after:transition-all after:duration-200 hover:after:w-full ${
-                useLightBar
-                  ? 'text-[#153e5c] hover:text-[#082038] after:bg-[#0d6f8a]'
-                  : 'text-[#c2e4f4] hover:text-white after:bg-[#38e8f5]'
-              }`}
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="pointer-events-auto flex items-center gap-2.5 shrink-0">
           <ThemePillToggle theme={theme} onToggle={onToggleTheme} />
 
           <button
             type="button"
-            onClick={(e) => handleLinkClick(e, '#contact')}
-            className={`hidden sm:inline-flex items-center justify-center rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
-              useLightBar
-                ? 'bg-[#0a2d4d] text-[#f2fbff] hover:bg-[#0e426c]'
-                : 'bg-[#38e8f5] text-[#031322] hover:bg-[#6bf0fa]'
-            }`}
-          >
-            Get in Touch
-          </button>
-
-          <button
-            type="button"
+            data-testid="mobile-menu-trigger"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-lg md:hidden transition-colors cursor-pointer ${
-              useLightBar
-                ? 'text-[#0a2540] hover:bg-[#0a2540]/10'
-                : 'text-[#e5f5ff] hover:bg-white/10'
+            aria-controls="mobile-ocean-nav-overlay"
+            onClick={toggleMobileOpen}
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition-all duration-300 cursor-pointer md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
+              isSunlitSurface
+                ? 'border-[#0a3554]/20 bg-[#f0faff]/72 text-[#07233b] shadow-[0_4px_16px_rgba(7,35,59,0.12)] hover:bg-[#f0faff]/92'
+                : 'border-cyan-200/25 bg-[#061930]/68 text-[#eaf7ff] shadow-[0_4px_18px_rgba(2,10,24,0.4)] hover:bg-[#0a2542]/85'
             }`}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
-      </div>
+      </header>
+
+      <DepthGaugeRail
+        isSunlitSurface={isSunlitSurface}
+        depthMeters={depthMeters}
+        activeSectionId={activeSectionId}
+        onNavigateClick={handleNavigateClick}
+      />
 
       {mobileOpen && (
-        <nav
-          aria-label="Mobile navigation"
-          className={`md:hidden border-t px-6 py-4 ${
-            useLightBar
-              ? 'bg-[#e2f5fc] border-[#0a2540]/10 text-[#0a2540]'
-              : 'bg-[#041124] border-cyan-200/12 text-[#eaf6ff]'
-          }`}
-        >
-          <div className="flex flex-col gap-2">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={(e) => handleLinkClick(e, link.href)}
-                className="flex min-h-[44px] items-center rounded-md px-2 text-base font-medium transition-opacity hover:opacity-80"
-              >
-                {link.label}
-              </a>
-            ))}
-            <button
-              type="button"
-              onClick={(e) => handleLinkClick(e, '#contact')}
-              className={`mt-2 flex min-h-[44px] w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold cursor-pointer ${
-                useLightBar
-                  ? 'bg-[#0a2d4d] text-[#f2fbff]'
-                  : 'bg-[#38e8f5] text-[#031322]'
-              }`}
-            >
-              Get in Touch
-            </button>
-          </div>
-        </nav>
+        <MobileNavOverlay
+          theme={theme}
+          depthMeters={depthMeters}
+          activeSectionId={activeSectionId}
+          onToggleTheme={onToggleTheme}
+          onClose={closeMobileOpen}
+          onNavigateClick={handleNavigateClick}
+        />
       )}
-    </header>
+    </>
   );
 }

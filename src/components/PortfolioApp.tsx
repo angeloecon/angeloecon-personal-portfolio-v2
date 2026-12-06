@@ -19,6 +19,7 @@ export function PortfolioApp() {
   const {
     scrollContainerRef,
     depth,
+    activeSectionId,
     fishPose,
     isPreloaderDone,
     handleLayoutChange,
@@ -38,8 +39,11 @@ export function PortfolioApp() {
       <Navbar
         isLightSurface={depth.isLightSurface}
         theme={theme}
+        depthMeters={depth.depthMeters}
+        activeSectionId={activeSectionId}
         onToggleTheme={toggleTheme}
         onNavigate={handleNavigate}
+        onMobileMenuOpenChange={handleModalOpenChange}
       />
 
       <OceanFishCompanion pose={fishPose} depthMeters={depth.depthMeters} />

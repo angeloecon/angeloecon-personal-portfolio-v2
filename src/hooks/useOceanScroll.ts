@@ -4,8 +4,69 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type LocomotiveScroll from 'locomotive-scroll';
+import { DEPTH_GAUGE_STOPS, DEPTH_RAIL_CONFIG } from '@/constants/navigation';
 import type { DepthMetrics, FishPose } from '@/types/GlobalTypes';
-import { computeDepthMetrics, computeFishPose } from '@/utils/oceanDepth';
+import {
+  computeDepthMetrics,
+  computeFishPose,
+  resolveActiveDepthStop,
+} from '@/utils/oceanDepth';
+
+function registerDepthGaugeTriggers(
+  container: HTMLElement,
+  onSectionActive: (sectionId: string) => void,
+): void {
+  const depthTrackEl = document.querySelector<HTMLElement>('[data-testid="depth-gauge-track"]');
+  const depthMarkerEl = document.querySelector<HTMLElement>('[data-testid="depth-gauge-marker"]');
+  const depthFillEl = document.querySelector<HTMLElement>('[data-testid="depth-gauge-fill"]');
+
+  if (depthTrackEl && depthMarkerEl) {
+    gsap.fromTo(
+      depthMarkerEl,
+      { y: 0 },
+      {
+        y: () => depthTrackEl.offsetHeight || DEPTH_RAIL_CONFIG.heightPx,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: container,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      },
+    );
+  }
+
+  if (depthFillEl) {
+    gsap.fromTo(
+      depthFillEl,
+      { scaleY: 0 },
+      {
+        scaleY: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: container,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: true,
+        },
+      },
+    );
+  }
+
+  DEPTH_GAUGE_STOPS.forEach((stop) => {
+    const sectionEl = container.querySelector<HTMLElement>(stop.href);
+    if (!sectionEl) return;
+    ScrollTrigger.create({
+      trigger: sectionEl,
+      start: 'top 46%',
+      end: 'bottom 46%',
+      onEnter: () => onSectionActive(stop.id),
+      onEnterBack: () => onSectionActive(stop.id),
+    });
+  });
+}
 
 function registerSectionAnimations(container: HTMLElement): void {
   const techSection = container.querySelector<HTMLElement>('#tech-stack');
@@ -194,6 +255,7 @@ export function useOceanScroll() {
   const heroRevealedRef = useRef(false);
 
   const [depth, setDepth] = useState<DepthMetrics>(() => computeDepthMetrics(0));
+  const [activeSectionId, setActiveSectionId] = useState<string>('hero');
   const [isPreloaderDone, setIsPreloaderDone] = useState(false);
   const [fishPose, setFishPose] = useState<FishPose>(() =>
     computeFishPose(0, 0, 1440, 900, 1),
@@ -222,11 +284,18 @@ export function useOceanScroll() {
     lastFacingRef.current = nextPose.facing;
 
     setDepth((prev) =>
-      prev.depthMeters === nextDepth.depthMeters && prev.zone === nextDepth.zone
+      prev.depthMeters === nextDepth.depthMeters &&
+      prev.zone === nextDepth.zone &&
+      Math.abs(prev.progress - nextDepth.progress) < 0.002
         ? prev
         : nextDepth,
     );
     setFishPose(nextPose);
+
+    if (window.innerWidth < 768) {
+      const nextStop = resolveActiveDepthStop(progress);
+      setActiveSectionId((prev) => (prev === nextStop ? prev : nextStop));
+    }
   }, []);
 
   const handleLayoutChange = useCallback(() => {
@@ -292,8 +361,9 @@ export function useOceanScroll() {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (loco && !prefersReducedMotion) {
+      loco.start();
       loco.scrollTo(targetEl, {
-        offset: -64,
+        offset: 0,
         duration: 0.85,
       });
     } else {
@@ -350,6 +420,7 @@ export function useOceanScroll() {
       window.addEventListener('scroll', handleNativeScroll, { passive: true });
 
       const ctx = gsap.context(() => {
+        registerDepthGaugeTriggers(container, setActiveSectionId);
         if (prefersReducedMotion) return;
         registerSectionAnimations(container);
       }, container);
@@ -398,6 +469,7 @@ export function useOceanScroll() {
   return {
     scrollContainerRef,
     depth,
+    activeSectionId,
     fishPose,
     isPreloaderDone,
     handleLayoutChange,

@@ -23,13 +23,6 @@ export function HeroSection({ theme, onNavigate }: HeroSectionProps) {
                 isDark ? 'text-[#89d6f0]' : 'text-[#0e5a75]'
               }`}
             >
-              <span>{isDark ? 'Night Surface' : 'Daylight Surface'}</span>
-              <span
-                className={`mx-2 ${isDark ? 'text-cyan-200/35' : 'text-[#0e5a75]/45'}`}
-                aria-hidden="true"
-              >
-                /
-              </span>
               <span>{PORTFOLIO_PROFILE.location}</span>
             </p>
 

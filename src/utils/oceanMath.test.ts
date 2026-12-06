@@ -1,15 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  DEPTH_GAUGE_STOPS,
   computeAmbientFishLaneSpec,
   computeBubbleTravel,
   computeCursorDepthProfile,
   computeDepthMetrics,
+  computeEquirectangularXScale,
   computeFishPose,
+  computePlanetarySpinStep,
   computePreloaderWaveOffset,
   computeSkyParallax,
   createRandomBubbleBurst,
   filterGalleryItems,
+  formatDepthMeters,
+  resolveActiveDepthStop,
   validateContactForm,
 } from './oceanMath';
 import { Gallery_Groups_alt, TECH_STACK_BUBBLES } from '../data/portfolioData';
@@ -185,4 +190,40 @@ test('createRandomBubbleBurst produces dense randomized micro/medium/large bubbl
       'Firebase',
     ],
   );
+});
+
+test('DEPTH_GAUGE_STOPS, formatDepthMeters, and resolveActiveDepthStop map 0m-4,000m stops accurately', () => {
+  assert.equal(DEPTH_GAUGE_STOPS.length, 6);
+  assert.deepEqual(
+    DEPTH_GAUGE_STOPS.map((s) => `${s.depthLabel} ${s.label}`),
+    [
+      '0m Surface',
+      '200m Tech Stack',
+      '1,000m Certificates',
+      '2,000m Journey',
+      '3,000m Gallery',
+      '4,000m Abyss',
+    ],
+  );
+  assert.equal(formatDepthMeters(0), '0m');
+  assert.equal(formatDepthMeters(1240), '1,240m');
+  assert.equal(formatDepthMeters(4000), '4,000m');
+  assert.equal(resolveActiveDepthStop(0), 'hero');
+  assert.equal(resolveActiveDepthStop(0.15), 'tech-stack');
+  assert.equal(resolveActiveDepthStop(0.35), 'certificates');
+  assert.equal(resolveActiveDepthStop(0.55), 'journey');
+  assert.equal(resolveActiveDepthStop(0.78), 'gallery');
+  assert.equal(resolveActiveDepthStop(0.95), 'contact');
+});
+
+test('computePlanetarySpinStep advances Y-axis rotation left-to-right and computeEquirectangularXScale compensates poles', () => {
+  const step1 = computePlanetarySpinStep(0, 15, 150);
+  assert.ok(step1 > 0);
+  assert.ok(Math.abs(step1 - Math.PI * 0.2) < 1e-6);
+
+  const fullCycle = computePlanetarySpinStep(0, 150, 150);
+  assert.ok(fullCycle < 1e-6 || Math.abs(fullCycle - Math.PI * 2) < 1e-6);
+
+  assert.equal(computeEquirectangularXScale(0.5), 1);
+  assert.ok(computeEquirectangularXScale(0.2) > 1.5);
 });

@@ -108,7 +108,7 @@ export function GallerySection({ onLayoutChange, onModalOpenChange }: GallerySec
               Selected Gallery
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#a2c2da]">
-              A curated collection of albums from educational trips and learning journals. Select any album to browse its photos.
+              A curated collection of albums from educational trips and learning journals.
             </p>
           </div>
 

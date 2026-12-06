@@ -11,7 +11,7 @@ export const PORTFOLIO_PROFILE: PortfolioProfile = {
   name: 'Angelo Econ',
   role: 'Full-Stack Web Developer',
   heroIntro:
-    'Building dynamic web applications using React and Next.js, and developing functional mobile apps with Android and Firebase. Actively seeking junior-level opportunities to grow my skills and write clean, efficient code.',
+    'Hi, I\'m Angelo, a passionate full-stack web developer dedicated to crafting innovative and user-friendly digital experiences. With a strong foundation in both front-end and back-end technologies, I thrive on transforming ideas into functional and visually appealing web applications. My goal is to create seamless and engaging user experiences that leave a lasting impact.',
   location: 'Davao, Philippines',
   email: 'econ7341@gmail.com',
   socials: [
@@ -40,6 +40,15 @@ export const TECH_STACK_BUBBLES: TechBubbleItem[] = [
     floatDuration: 3.3,
     floatDelay: 0.4,
     desktopOffsetY: 26,
+  },
+  {
+    id: 'css',
+    name: 'CSS',
+    size: 'lg',
+    floatAmp: 10,
+    floatDuration: 3.0,
+    floatDelay: 0.8,
+    desktopOffsetY: 8,
   },
   {
     id: 'sql',
@@ -104,6 +113,35 @@ export const TECH_STACK_BUBBLES: TechBubbleItem[] = [
     floatDelay: 0.8,
     desktopOffsetY: 8,
   },
+  {
+    id: 'figma',
+    name: 'Figma',
+    size: 'lg',
+    floatAmp: 10,
+    floatDuration: 3.0,
+    floatDelay: 0.8,
+    desktopOffsetY: 8,
+  },
+  {
+    id: 'git',
+    name: 'Git',
+    size: 'lg',
+    floatAmp: 10,
+    floatDuration: 3.0,
+    floatDelay: 0.8,
+    desktopOffsetY: 8,
+  },
+  {
+    id: 'dbeaver',
+    name: 'Dbeaver',
+    size: 'lg',
+    floatAmp: 10,
+    floatDuration: 3.0,
+    floatDelay: 0.8,
+    desktopOffsetY: 8,
+  }
+  
+  
 ];
 
 export const CERTIFICATES: CertificateItem[] = [
@@ -149,7 +187,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     depthTag: '1,200m · Midnight Zone',
     company: 'JAIROSOFT INC.',
     location: 'Buhangin, Davao City, Davao del Sur, PH',
-    description: 'Learned how passion drives meaningful software solutions.',
+    description: 'Learned how AI can be harnessed to improve business operation efficiency and productivity.',
     keylearnings: [
       'Agile Workflow',
       'Communication Skill',
@@ -164,7 +202,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     company: 'ACTIVESYSTEM SOFTWARE INC',
     location: '4F, Landco Building, J.P. Laurel Ave, Poblacion District, Davao City, Davao del Sur, PH',
     description:
-      'Explored collaborative product engineering and modern frontend architecture in fast-paced web projects.',
+      'Gained knowledge in POS system integration and database migration, enhancing my understanding of backend development and data management.',
     keylearnings: [
       'Component-Driven Design',
       'POS System Integration',
@@ -178,7 +216,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     company: 'DAVAO CITY CENTRAL COMMUNICATION & EMERGENCY RESPONSE CENTER',
     location: 'Central 911, Bldg Daang Patnubay, Talomo, Davao City, Davao del Sur, PH',
     description:
-      'Built full-stack academic and community web applications while strengthening problem-solving and debugging habits.',
+      'Learned and witnessed the importance of effective communication and emergency response systems in public safety.',
     keylearnings: [
       'Communication',
       'Search & Rescue Systems',
@@ -192,7 +230,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     company: 'PUBLIC SAFETY & SECURITY OFFICE (PSSO)',
     location: 'Daang Patnubay, Talomo, Davao City, Davao del Sur, PH',
     description:
-      'Established core computer science fundamentals, web development principles, and interactive interface design.',
+      'Gained insights into public safety protocols and emergency response strategies, emphasizing the significance of preparedness and rapid response in critical situations.',
     keylearnings: [
       'Emergency Response Systems',
       'Emergency Communication Protocols',

@@ -2,7 +2,11 @@
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { CELESTIAL_SPIN_DURATION_SEC } from '@/constants/celestialArtwork';
 import {
+  CARTOON_MOON_FRAGMENT_SHADER,
+  CARTOON_SUN_FRAGMENT_SHADER,
+  CELESTIAL_SPHERE_VERTEX_SHADER,
   HORIZON_WATER_WIDTH,
   MOON_GLOW_STOPS,
   NIGHT_SKY_FRAGMENT_SHADER,
@@ -12,9 +16,15 @@ import {
   WATER_VERTEX_SHADER,
 } from '@/constants/horizonShaders';
 import type { HeroHorizonCanvasProps } from '@/types/GlobalTypes';
-import { computeSkyParallax } from '@/utils/oceanEffects';
 import {
-  createMoonDiscTexture,
+  createCartoonMoonTexture,
+  createCartoonSunTexture,
+} from '@/utils/celestialTextures';
+import {
+  computePlanetarySpinStep,
+  computeSkyParallax,
+} from '@/utils/oceanEffects';
+import {
   createRadialGlowTexture,
   detectSoftwareWebGL,
   getCelestialLayout,
@@ -69,24 +79,14 @@ export function HeroHorizonCanvas({ theme }: HeroHorizonCanvasProps) {
     camera.position.set(0, 1.35, 11.5);
     camera.lookAt(0, 0.7, 0);
 
-    const moonDiscTex = createMoonDiscTexture();
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    const sunTexture = createCartoonSunTexture(maxAniso);
+    const moonTexture = createCartoonMoonTexture(maxAniso);
     const sunGlowTex = createRadialGlowTexture(SUN_GLOW_STOPS);
     const moonGlowTex = createRadialGlowTexture(MOON_GLOW_STOPS);
 
     const sunGroup = new THREE.Group();
-    sunGroup.renderOrder = 1;
     scene.add(sunGroup);
-
-    const sunCoreGeo = new THREE.CircleGeometry(0.92, 48);
-    const sunCoreMat = new THREE.MeshBasicMaterial({
-      color: 0xfff8de,
-      transparent: true,
-      opacity: 1,
-      depthWrite: false,
-    });
-    const sunCore = new THREE.Mesh(sunCoreGeo, sunCoreMat);
-    sunCore.renderOrder = 1;
-    sunGroup.add(sunCore);
 
     const sunHaloGeo = new THREE.PlaneGeometry(7.2, 7.2);
     const sunHaloMat = new THREE.MeshBasicMaterial({
@@ -95,25 +95,34 @@ export function HeroHorizonCanvas({ theme }: HeroHorizonCanvasProps) {
       opacity: 0.92,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
+      depthTest: false,
     });
     const sunHalo = new THREE.Mesh(sunHaloGeo, sunHaloMat);
-    sunHalo.position.z = -0.05;
+    sunHalo.position.z = -1.05;
     sunHalo.renderOrder = 1;
     sunGroup.add(sunHalo);
 
+    const sunCoreGeo = new THREE.SphereGeometry(1.04, 48, 36);
+    const sunCoreUniforms = {
+      uMap: { value: sunTexture },
+      uOpacity: { value: 1 - targetNightRef.current },
+    };
+    const sunCoreMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      side: THREE.FrontSide,
+      uniforms: sunCoreUniforms,
+      vertexShader: CELESTIAL_SPHERE_VERTEX_SHADER,
+      fragmentShader: CARTOON_SUN_FRAGMENT_SHADER,
+    });
+    const sunCore = new THREE.Mesh(sunCoreGeo, sunCoreMat);
+    sunCore.rotation.set(0, 0.25, -0.03);
+    sunCore.renderOrder = 2;
+    sunGroup.add(sunCore);
+
     const moonGroup = new THREE.Group();
     scene.add(moonGroup);
-
-    const moonCoreGeo = new THREE.PlaneGeometry(1.75, 1.75);
-    const moonCoreMat = new THREE.MeshBasicMaterial({
-      map: moonDiscTex,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-    });
-    const moonCore = new THREE.Mesh(moonCoreGeo, moonCoreMat);
-    moonCore.renderOrder = 1;
-    moonGroup.add(moonCore);
 
     const moonHaloGeo = new THREE.PlaneGeometry(6.8, 6.8);
     const moonHaloMat = new THREE.MeshBasicMaterial({
@@ -122,11 +131,31 @@ export function HeroHorizonCanvas({ theme }: HeroHorizonCanvasProps) {
       opacity: 0,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
+      depthTest: false,
     });
     const moonHalo = new THREE.Mesh(moonHaloGeo, moonHaloMat);
-    moonHalo.position.z = -0.05;
+    moonHalo.position.z = -1.05;
     moonHalo.renderOrder = 1;
     moonGroup.add(moonHalo);
+
+    const moonCoreGeo = new THREE.SphereGeometry(0.96, 48, 36);
+    const moonCoreUniforms = {
+      uMap: { value: moonTexture },
+      uOpacity: { value: targetNightRef.current },
+    };
+    const moonCoreMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      side: THREE.FrontSide,
+      uniforms: moonCoreUniforms,
+      vertexShader: CELESTIAL_SPHERE_VERTEX_SHADER,
+      fragmentShader: CARTOON_MOON_FRAGMENT_SHADER,
+    });
+    const moonCore = new THREE.Mesh(moonCoreGeo, moonCoreMat);
+    moonCore.rotation.set(0, -0.45, 0.04);
+    moonCore.renderOrder = 2;
+    moonGroup.add(moonCore);
 
     const nightSkyUniforms = {
       uTime: { value: 0 },
@@ -167,7 +196,7 @@ export function HeroHorizonCanvas({ theme }: HeroHorizonCanvasProps) {
     });
     const waterMesh = new THREE.Mesh(waterGeo, waterMat);
     waterMesh.position.set(0, -1.35, -2.5);
-    waterMesh.renderOrder = 2;
+    waterMesh.renderOrder = 3;
     scene.add(waterMesh);
 
     let lastWidth = width;
@@ -220,6 +249,8 @@ export function HeroHorizonCanvas({ theme }: HeroHorizonCanvasProps) {
       window.addEventListener('pointermove', handlePointerMove, { passive: true });
     }
 
+    let sunRotY = sunCore.rotation.y;
+    let moonRotY = moonCore.rotation.y;
     let lastTimestamp = performance.now();
     let elapsed = 0;
     let currentNight = targetNightRef.current;
@@ -259,6 +290,10 @@ export function HeroHorizonCanvas({ theme }: HeroHorizonCanvasProps) {
 
       if (!prefersReducedMotion) {
         elapsed += delta;
+        sunRotY = computePlanetarySpinStep(sunRotY, delta, CELESTIAL_SPIN_DURATION_SEC);
+        moonRotY = computePlanetarySpinStep(moonRotY, delta, CELESTIAL_SPIN_DURATION_SEC);
+        sunCore.rotation.y = sunRotY;
+        moonCore.rotation.y = moonRotY;
       }
 
       currentNight = THREE.MathUtils.damp(
@@ -298,7 +333,8 @@ export function HeroHorizonCanvas({ theme }: HeroHorizonCanvasProps) {
         -11.5,
       );
       sunGroup.scale.setScalar(scale);
-      sunCoreMat.opacity = dayAlpha;
+      sunCoreUniforms.uOpacity.value = dayAlpha;
+      sunCore.visible = dayAlpha > 0.005;
       sunHaloMat.opacity = dayAlpha * (0.86 + Math.sin(elapsed * 1.2) * 0.08);
       const sunPulse = 1 + Math.sin(elapsed * 0.9) * 0.035;
       sunHalo.scale.set(sunPulse, sunPulse, 1);
@@ -309,7 +345,8 @@ export function HeroHorizonCanvas({ theme }: HeroHorizonCanvasProps) {
         -11.5,
       );
       moonGroup.scale.setScalar(scale);
-      moonCoreMat.opacity = nightAlpha;
+      moonCoreUniforms.uOpacity.value = nightAlpha;
+      moonCore.visible = nightAlpha > 0.005;
       moonHaloMat.opacity = nightAlpha * (0.82 + Math.cos(elapsed * 1.0) * 0.07);
 
       nightSkyUniforms.uTime.value = elapsed;
@@ -358,9 +395,10 @@ export function HeroHorizonCanvas({ theme }: HeroHorizonCanvasProps) {
       nightSkyMat.dispose();
       waterGeo.dispose();
       waterMat.dispose();
+      sunTexture.dispose();
+      moonTexture.dispose();
       sunGlowTex.dispose();
       moonGlowTex.dispose();
-      moonDiscTex.dispose();
       renderer.dispose();
       if (canvas.parentElement === container) {
         container.removeChild(canvas);

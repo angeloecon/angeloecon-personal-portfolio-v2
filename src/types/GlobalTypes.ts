@@ -1,3 +1,5 @@
+import type { MouseEvent } from 'react';
+
 export type ThemeMode = 'light' | 'dark';
 
 export type OceanZoneKey = 'surface' | 'twilight' | 'midnight' | 'abyss';
@@ -38,6 +40,20 @@ export interface CelestialLayout {
   scale: number;
 }
 
+export interface MoonCraterSpec {
+  u: number;
+  v: number;
+  radius: number;
+  tone: 'light' | 'mid' | 'deep';
+}
+
+export interface MoonSparkleSpec {
+  u: number;
+  v: number;
+  size: number;
+  opacity?: number;
+}
+
 export interface AmbientFishLaneSpec {
   durationSec: number;
   scrollBoostPx: number;
@@ -71,7 +87,11 @@ export type TechIconKey =
   | 'nextjs'
   | 'postman'
   | 'tailwind'
-  | 'firebase';
+  | 'firebase'
+  | 'figma'
+  | 'css'
+  | 'git'
+  | 'dbeaver';
 
 export interface TechBubbleItem {
   id: TechIconKey;
@@ -151,6 +171,15 @@ export interface ContactRequestBody {
   website?: unknown;
 }
 
+export interface DepthGaugeStop {
+  id: string;
+  href: string;
+  depthMeters: number;
+  depthLabel: string;
+  shortDepthLabel: string;
+  label: string;
+}
+
 export interface NavLinkItem {
   label: string;
   href: string;
@@ -204,8 +233,33 @@ export interface AbyssOrb {
 export interface NavbarProps {
   isLightSurface: boolean;
   theme: ThemeMode;
+  depthMeters: number;
+  activeSectionId: string;
   onToggleTheme: () => void;
   onNavigate: (targetSelector: string) => void;
+  onMobileMenuOpenChange: (isOpen: boolean) => void;
+}
+
+export interface DepthGaugeRailProps {
+  isSunlitSurface: boolean;
+  depthMeters: number;
+  activeSectionId: string;
+  onNavigateClick: (
+    event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
+    href: string,
+  ) => void;
+}
+
+export interface MobileNavOverlayProps {
+  theme: ThemeMode;
+  depthMeters: number;
+  activeSectionId: string;
+  onToggleTheme: () => void;
+  onClose: () => void;
+  onNavigateClick: (
+    event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
+    href: string,
+  ) => void;
 }
 
 export interface ThemePillToggleProps {

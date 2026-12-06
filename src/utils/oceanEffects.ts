@@ -47,6 +47,18 @@ export function computeAmbientFishLaneSpec(depthIndex: number): AmbientFishLaneS
   return { durationSec, scrollBoostPx };
 }
 
+export function computePlanetarySpinStep(
+  currentRotationY: number,
+  deltaSec: number,
+  cycleDurationSec = 150,
+): number {
+  const safeDuration = Math.max(cycleDurationSec, 1);
+  const safeDelta = Math.max(deltaSec, 0);
+  const twoPi = Math.PI * 2;
+  const next = currentRotationY + (twoPi / safeDuration) * safeDelta;
+  return ((next % twoPi) + twoPi) % twoPi;
+}
+
 export function createRandomBubbleBurst(
   count: number,
   sectionWidth: number,
