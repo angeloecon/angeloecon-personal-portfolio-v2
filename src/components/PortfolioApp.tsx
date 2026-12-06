@@ -46,7 +46,6 @@ export function PortfolioApp() {
 
       {!isPreloaderDone && (
         <OceanPreloader
-          theme={theme}
           onRevealStart={handlePreloaderReveal}
           onComplete={handlePreloaderComplete}
         />

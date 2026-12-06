@@ -7,14 +7,7 @@ import type LocomotiveScroll from 'locomotive-scroll';
 import type { DepthMetrics, FishPose } from '@/types/GlobalTypes';
 import { computeDepthMetrics, computeFishPose } from '@/utils/oceanDepth';
 
-function registerSectionAnimations(
-  container: HTMLElement,
-  isPreloaderDone: boolean,
-): void {
-  if (!isPreloaderDone) {
-    gsap.set('.hero-animate', { y: 26, opacity: 0 });
-  }
-
+function registerSectionAnimations(container: HTMLElement): void {
   const techSection = container.querySelector<HTMLElement>('#tech-stack');
   const techBubbleWraps = gsap.utils.toArray<HTMLElement>('.tech-bubble-wrap');
   const techFloatInners = gsap.utils.toArray<HTMLElement>('.tech-bubble-float');
@@ -317,8 +310,12 @@ export function useOceanScroll() {
 
     gsap.registerPlugin(ScrollTrigger);
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!preloaderDoneRef.current) {
       document.documentElement.style.overflow = 'hidden';
+      if (!prefersReducedMotion && !heroRevealedRef.current) {
+        gsap.set(container.querySelectorAll('.hero-animate'), { y: 26, opacity: 0 });
+      }
     }
 
     let isDisposed = false;
@@ -327,8 +324,6 @@ export function useOceanScroll() {
     const initScroll = async () => {
       const { default: LocomotiveScrollCtor } = await import('locomotive-scroll');
       if (isDisposed) return;
-
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       const locoScroll = new LocomotiveScrollCtor({
         lenisOptions: {
@@ -356,7 +351,7 @@ export function useOceanScroll() {
 
       const ctx = gsap.context(() => {
         if (prefersReducedMotion) return;
-        registerSectionAnimations(container, preloaderDoneRef.current);
+        registerSectionAnimations(container);
       }, container);
 
       const initTimer = window.setTimeout(() => {

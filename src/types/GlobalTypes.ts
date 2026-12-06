@@ -234,7 +234,6 @@ export interface TechBubbleBurstCanvasProps {
 }
 
 export interface OceanPreloaderProps {
-  theme: ThemeMode;
   onRevealStart?: () => void;
   onComplete: () => void;
 }

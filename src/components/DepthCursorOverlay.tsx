@@ -64,7 +64,7 @@ export function DepthCursorOverlay({
         data-testid="depth-cursor-overlay"
         data-cursor-mode={profile.mode}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[10000] overflow-hidden"
+        className="pointer-events-none fixed inset-0 z-[10001] overflow-hidden"
       >
         {ripples.map((ripple) => (
           <span

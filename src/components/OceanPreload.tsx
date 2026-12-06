@@ -1,16 +1,13 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { PORTFOLIO_PROFILE } from '@/data/portfolioData';
-import { useIsClient } from '@/hooks/useIsClient';
 import type { OceanPreloaderProps } from '@/types/GlobalTypes';
 import { computePreloaderWaveOffset } from '@/utils/oceanEffects';
 import { TechBubbleBurstCanvas } from './TechBubbleBurstCanvas';
 
-export function OceanPreloader({ theme, onRevealStart, onComplete }: OceanPreloaderProps) {
-  const isClient = useIsClient();
+export function OceanPreloader({ onRevealStart, onComplete }: OceanPreloaderProps) {
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const waterLayerRef = useRef<HTMLDivElement | null>(null);
@@ -21,7 +18,6 @@ export function OceanPreloader({ theme, onRevealStart, onComplete }: OceanPreloa
   const completedRef = useRef(false);
 
   useEffect(() => {
-    if (!isClient) return;
     const overlay = overlayRef.current;
     if (!overlay) return;
 
@@ -103,15 +99,9 @@ export function OceanPreloader({ theme, onRevealStart, onComplete }: OceanPreloa
     return () => {
       tl.kill();
     };
-  }, [isClient, onRevealStart, onComplete]);
+  }, [onRevealStart, onComplete]);
 
-  if (!isClient) {
-    return null;
-  }
-
-  const isDark = theme === 'dark';
-
-  return createPortal(
+  return (
     <div
       ref={overlayRef}
       data-testid="ocean-preloader"
@@ -119,9 +109,7 @@ export function OceanPreloader({ theme, onRevealStart, onComplete }: OceanPreloa
       role="status"
       aria-live="polite"
       aria-label="Loading portfolio: 0%"
-      className={`fixed inset-0 z-[10000] flex flex-col items-center justify-center overflow-hidden ${
-        isDark ? 'bg-[#030b1a]' : 'bg-[#041d34]'
-      }`}
+      className="fixed inset-0 z-[10000] flex flex-col items-center justify-center overflow-hidden bg-[#041d34] dark:bg-[#030b1a]"
     >
       <div
         ref={waterLayerRef}
@@ -137,7 +125,7 @@ export function OceanPreloader({ theme, onRevealStart, onComplete }: OceanPreloa
         >
           <path
             d="M0 72 C240 22, 460 118, 760 66 C1040 16, 1280 108, 1600 58 L1600 140 L0 140 Z"
-            fill={isDark ? 'rgba(28, 148, 184, 0.45)' : 'rgba(66, 224, 242, 0.44)'}
+            className="fill-[rgba(66,224,242,0.44)] dark:fill-[rgba(28,148,184,0.45)]"
           />
         </svg>
 
@@ -149,7 +137,7 @@ export function OceanPreloader({ theme, onRevealStart, onComplete }: OceanPreloa
         >
           <path
             d="M0 64 C260 112, 520 18, 820 70 C1100 118, 1340 24, 1600 66 L1600 140 L0 140 Z"
-            fill={isDark ? '#093f5c' : '#0a5e78'}
+            className="fill-[#0a5e78] dark:fill-[#093f5c]"
           />
           <path
             d="M0 64 C260 112, 520 18, 820 70 C1100 118, 1340 24, 1600 66"
@@ -158,13 +146,7 @@ export function OceanPreloader({ theme, onRevealStart, onComplete }: OceanPreloa
           />
         </svg>
 
-        <div
-          className={`relative h-full w-full overflow-hidden ${
-            isDark
-              ? 'bg-gradient-to-b from-[#093f5c] via-[#06243d] to-[#020a18]'
-              : 'bg-gradient-to-b from-[#0a5e78] via-[#07425d] to-[#031b30]'
-          }`}
-        />
+        <div className="relative h-full w-full overflow-hidden bg-gradient-to-b from-[#0a5e78] via-[#07425d] to-[#031b30] dark:from-[#093f5c] dark:via-[#06243d] dark:to-[#020a18]" />
       </div>
 
       <TechBubbleBurstCanvas autoTrigger className="z-[5]" testId="preloader-bubbles" />
@@ -199,7 +181,6 @@ export function OceanPreloader({ theme, onRevealStart, onComplete }: OceanPreloa
           />
         </div>
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 }
