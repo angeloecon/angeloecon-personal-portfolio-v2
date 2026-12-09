@@ -178,6 +178,17 @@ export const CERTIFICATES: CertificateItem[] = [
     accentHex: '#60a5fa',
     imageUrl: '/images/certificates/certificate_coursera_tech_supp_econ.webp',
   },
+  {
+    id: 'cert-of-completion',
+    title: 'Educational Trip Completion',
+    issuer: 'WATT',
+    date: 'Nov 2026',
+    credentialId: '---------',
+    summary:
+      'Completed Educational Trip to Jairosoft Inc., ActiveSystem Software Inc., Davao City Central Communication & Emergency Response Center, and Public Safety & Security Office (PSSO) to gain practical insights into real-world applications of web development and IT solutions.',
+    accentHex: '#60a5fa',
+    imageUrl: '/images/certificates/certificate_of_completion_image_educational_trip.webp',
+  }
 ];
 
 export const JOURNEY_MILESTONES: JourneyMilestone[] = [
@@ -244,7 +255,7 @@ export const GALLERY_CATEGORIES: GalleryCategory[] = ['All', 'Educational Trip',
 export const Gallery_Groups_alt: GalleryAlbum[] = [
   {
     name: 'Jairosoft Inc. (2026)',
-    thumbnailUrl: '/images/gallery/jairosoft_image_1.webp',
+    thumbnailUrl: '/images/gallery/jairosoft_image_4.webp',
     category: 'Educational Trip',
     items: [
       {
@@ -262,11 +273,16 @@ export const Gallery_Groups_alt: GalleryAlbum[] = [
         imageUrl: '/images/gallery/jairosoft_image_3.webp',
         imageAlt: 'Jairosoft Inc. Image 3',
       },
+      {
+        id: 'jairosoft_image_4',
+        imageUrl: '/images/gallery/jairosoft_image_4.webp',
+        imageAlt: 'Jairosoft Inc. Image 4',
+      },
     ],
   },
   {
     name: 'ActiveSystem Software Inc (2026)',
-    thumbnailUrl: '/images/gallery/active_system_image_1.webp',
+    thumbnailUrl: '/images/gallery/active_system_image_2.webp',
     category: 'Educational Trip',
     items: [
       {
@@ -274,11 +290,21 @@ export const Gallery_Groups_alt: GalleryAlbum[] = [
         imageUrl: '/images/gallery/active_system_image_1.webp',
         imageAlt: 'ActiveSystem Inc. Image 1',
       },
+      {
+        id: 'active_system_image_2',
+        imageUrl: '/images/gallery/active_system_image_2.webp',
+        imageAlt: 'ActiveSystem Inc. Image 2',
+      },
+      {
+        id: 'active_system_image_3',
+        imageUrl: '/images/gallery/active_system_image_3.webp',
+        imageAlt: 'ActiveSystem Inc. Image 3',
+      },
     ],
   },
   {
     name: 'Davao City Central Communication & Emergency Response Center (2026)',
-    thumbnailUrl: '/images/gallery/dccc_image_1.webp',
+    thumbnailUrl: '/images/gallery/dccc_image_3.webp',
     category: 'Educational Trip',
     items: [
       {
@@ -291,11 +317,16 @@ export const Gallery_Groups_alt: GalleryAlbum[] = [
         imageUrl: '/images/gallery/dccc_image_2.webp',
         imageAlt: 'Davao City Central Communication & Emergency Response Center Image 2',
       },
+      {
+        id: 'dccc_image_3',
+        imageUrl: '/images/gallery/dccc_image_3.webp',
+        imageAlt: 'Davao City Central Communication & Emergency Response Center Image 3',
+      },
     ],
   },
   {
     name: 'Public Safety & Security Office (2026)',
-    thumbnailUrl: '/images/gallery/psso_image_1.webp',
+    thumbnailUrl: '/images/gallery/psso_image_4.webp',
     category: 'Educational Trip',
     items: [
       {
@@ -307,6 +338,16 @@ export const Gallery_Groups_alt: GalleryAlbum[] = [
         id: 'psso_image_2',
         imageUrl: '/images/gallery/psso_image_2.webp',
         imageAlt: 'Public Safety & Security Office Inc. Image 2',
+      },
+      {
+        id: 'psso_image_3',
+        imageUrl: '/images/gallery/psso_image_3.webp',
+        imageAlt: 'Public Safety & Security Office Inc. Image 3',
+      },
+      {
+        id: 'psso_image_4',
+        imageUrl: '/images/gallery/psso_image_4.webp',
+        imageAlt: 'Public Safety & Security Office Inc. Image 4',
       },
     ],
   },
