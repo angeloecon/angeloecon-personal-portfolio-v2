@@ -102,7 +102,7 @@ export function GallerySection({ onLayoutChange, onModalOpenChange }: GallerySec
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="font-mono text-xs tracking-wide text-[#6ccae8] tabular-nums">
-              04 · Deep Midnight · 2,800m
+              Deep Midnight · 2,800m
             </p>
             <h2 className="mt-3 font-display text-[clamp(1.95rem,3.4vw,3rem)] font-bold tracking-tight text-[#f0f9ff]">
               Selected Gallery

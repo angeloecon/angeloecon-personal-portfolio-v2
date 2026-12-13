@@ -230,6 +230,29 @@ export interface AbyssOrb {
   delay: string;
 }
 
+export interface AnglerFishRevealState {
+  isRevealed: boolean;
+  bodyOpacity: number;
+  lampScale: number;
+  lampGlowOpacity: number;
+  castLightOpacity: number;
+  tiltDeg: number;
+}
+
+export interface SunkenShipParallaxOffset {
+  cameraX: number;
+  cameraY: number;
+  yawOffset: number;
+}
+
+export interface WreckRibSpec {
+  x: number;
+  y: number;
+  z: number;
+  rz: number;
+  s: number;
+}
+
 export interface NavbarProps {
   isLightSurface: boolean;
   theme: ThemeMode;

@@ -8,7 +8,8 @@ import { PORTFOLIO_PROFILE } from '@/data/portfolioData';
 import { useContactForm } from '@/hooks/useContactForm';
 import { useCurrentYear } from '@/hooks/useCurrentYear';
 import type { ContactFooterSectionProps } from '@/types/GlobalTypes';
-import { SunkenShipBackdrop } from './SunkenShipBackdrop';
+import { AbyssAnglerFish } from './AbyssAnglerFish';
+import { AbyssSunkenShip3D } from './AbyssSunkenShip3D';
 
 export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) {
   const currentYear = useCurrentYear();
@@ -28,24 +29,31 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
   return (
     <section
       id="contact"
-      className="relative overflow-hidden pt-24 pb-12 sm:pt-32 sm:pb-16"
+      className="relative overflow-hidden pt-24 pb-14 sm:pt-32 sm:pb-16"
     >
       <div
         aria-hidden="true"
         data-testid="abyss-bioluminescent-orbs"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 54% at 40% 56%, rgba(22, 98, 134, 0.28) 0%, rgba(9, 48, 74, 0.13) 46%, transparent 78%)',
+          }}
+        />
         {ABYSS_ORBS.map((orb) => (
           <div
             key={orb.id}
-            className="abyss-orb absolute rounded-full blur-3xl"
+            className="abyss-orb absolute rounded-full"
             style={
               {
                 left: orb.left,
                 top: orb.top,
-                width: `${orb.size}px`,
-                height: `${orb.size}px`,
-                background: `radial-gradient(circle, ${orb.color} 0%, transparent 72%)`,
+                width: `${orb.size * 1.45}px`,
+                height: `${orb.size * 1.45}px`,
+                background: `radial-gradient(circle, ${orb.color} 0%, rgba(8, 56, 84, 0.04) 44%, transparent 72%)`,
                 '--orb-duration': orb.duration,
                 '--orb-delay': orb.delay,
               } as CSSProperties
@@ -54,7 +62,7 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
         ))}
       </div>
 
-      <SunkenShipBackdrop />
+      <AbyssSunkenShip3D />
 
       <div
         aria-hidden="true"
@@ -81,17 +89,19 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
         ))}
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1240px] px-6">
+      <AbyssAnglerFish />
+
+      <div className="pointer-events-none relative z-20 mx-auto max-w-[1240px] px-6">
         <div className="abyss-reveal grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5">
+          <div className="pointer-events-auto lg:col-span-5">
             <p className="font-mono text-xs tracking-wide text-[#5ce8f5] tabular-nums">
-              05 · The Abyss · 4,000m
+              The Abyss · 4,000m
             </p>
             <h2 className="mt-3 font-display text-[clamp(2rem,3.6vw,3.15rem)] font-bold tracking-tight text-white">
               Join Me in the Deep
             </h2>
             <p className="mt-5 text-base leading-relaxed text-[#a6c2d8]">
-              Have an ambitious interactive site, 3D concept, or design
+              Have an ambitious interactive site, or design
               engineering collaboration in mind? Send a transmission below and I
               will respond promptly.
             </p>
@@ -126,14 +136,22 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
             </div>
           </div>
 
-          <div className="relative lg:col-span-7">
+          <div className="pointer-events-auto relative lg:col-span-7">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-10 -right-10 h-64 w-64 rounded-full bg-cyan-400/18 blur-3xl"
+              className="pointer-events-none absolute -top-16 -right-14 h-80 w-80 rounded-full"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(34, 211, 238, 0.16) 0%, rgba(14, 165, 233, 0.05) 42%, transparent 72%)',
+              }}
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-10 -left-8 h-56 w-72 rounded-full bg-teal-400/14 blur-3xl"
+              className="pointer-events-none absolute -bottom-16 -left-14 h-72 w-80 rounded-full"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(45, 212, 191, 0.13) 0%, rgba(13, 148, 136, 0.04) 44%, transparent 72%)',
+              }}
             />
 
             <div className="relative rounded-2xl border border-cyan-300/22 bg-[#041022]/90 p-6 sm:p-8 shadow-[0_0_64px_rgba(56,232,245,0.12)]">
@@ -254,14 +272,13 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
                     <textarea
                       id="contact-message"
                       name="message"
-                      rows={4}
                       disabled={isSubmitting}
                       value={values.message}
                       onChange={(e) => handleFieldChange('message', e.target.value)}
                       placeholder="Tell me about your project, timeline, or collaboration idea..."
                       aria-invalid={Boolean(errors.message)}
                       aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                      className="mt-2 block w-full resize-y rounded-lg border border-cyan-200/18 bg-[#020a17] px-4 py-3 text-sm text-white placeholder-[#5d7f9c] transition-colors focus:border-[#38e8f5] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                      className="mt-2 block h-[140px] min-h-[140px] max-h-[140px] w-full resize-none overflow-y-auto rounded-lg border border-cyan-200/18 bg-[#020a17] px-4 py-3 text-sm text-white placeholder-[#5d7f9c] transition-colors focus:border-[#38e8f5] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                     />
                     {errors.message && (
                       <p
@@ -301,7 +318,7 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
           </div>
         </div>
 
-        <footer className="abyss-reveal mt-24 border-t border-cyan-200/12 pt-8">
+        <footer className="abyss-reveal pointer-events-auto mt-40 border-t border-cyan-200/12 pt-8 sm:mt-36">
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div>
               <p className="font-display text-base font-bold text-white">

@@ -313,25 +313,6 @@
   animation: cursor-water-ripple 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Faint hidden deep-sea bathymetric contour pattern revealed inside the bioluminescent flashlight */
-.abyss-hidden-contours {
-  background-image:
-    repeating-radial-gradient(
-      circle at 20% 35%,
-      rgba(90, 238, 255, 0.14) 0px,
-      rgba(90, 238, 255, 0.14) 1px,
-      transparent 1px,
-      transparent 34px
-    ),
-    repeating-radial-gradient(
-      circle at 80% 70%,
-      rgba(56, 212, 238, 0.12) 0px,
-      rgba(56, 212, 238, 0.12) 1px,
-      transparent 1px,
-      transparent 44px
-    );
-}
-
 /* Soft pulsing bioluminescent abyssal light orbs */
 @keyframes abyss-orb-pulse {
   0%, 100% {
@@ -350,18 +331,119 @@
   will-change: transform, opacity;
 }
 
-/* Subtle bioluminescent shimmer along the sunken ship hull and portholes */
-@keyframes sunken-ship-glow {
+/* Seamless vertical fade mask so the borderless Three.js 3D sunken ship merges into the Abyss */
+.abyss-ship-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.85) 18%,
+    rgba(0, 0, 0, 1) 74%,
+    rgba(0, 0, 0, 0.45) 94%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.85) 18%,
+    rgba(0, 0, 0, 1) 74%,
+    rgba(0, 0, 0, 0.45) 94%,
+    transparent 100%
+  );
+}
+
+/* Interactive Abyssal Angler Fish: slow, languid deep-sea drift, bobbing lure & eerie fin sway */
+@keyframes angler-drift-y {
   0%, 100% {
-    opacity: 0.45;
+    transform: translate3d(0, -6px, 0);
   }
   50% {
-    opacity: 0.92;
+    transform: translate3d(0, 6px, 0);
   }
 }
 
-.sunken-ship-biolum {
-  animation: sunken-ship-glow 6s ease-in-out infinite;
+@keyframes angler-drift-x {
+  0%, 100% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  50% {
+    transform: translate3d(4px, 0, 0);
+  }
+}
+
+@keyframes angler-lure-bob {
+  0%, 100% {
+    transform: translate3d(-50%, calc(-50% - 4px), 0);
+  }
+  50% {
+    transform: translate3d(-50%, calc(-50% + 4px), 0);
+  }
+}
+
+@keyframes angler-lure-pulse {
+  0%, 100% {
+    filter: brightness(0.92);
+  }
+  50% {
+    filter: brightness(1.14);
+  }
+}
+
+@keyframes angler-tail-sway {
+  0%, 100% {
+    transform: rotate(-2.8deg);
+  }
+  50% {
+    transform: rotate(3.2deg);
+  }
+}
+
+@keyframes angler-pectoral-sway {
+  0%, 100% {
+    transform: rotate(-3.5deg) scale(1);
+  }
+  50% {
+    transform: rotate(4.5deg) scale(1.03);
+  }
+}
+
+.angler-drift-y {
+  animation: angler-drift-y 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.angler-drift-x {
+  animation: angler-drift-x 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.angler-lure-bob {
+  animation: angler-lure-bob 6.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.angler-lure-pulse {
+  animation: angler-lure-pulse 5.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.angler-fin-tail,
+.angler-fin-tail-active {
+  transform-origin: 256px 142px;
+  animation: angler-tail-sway 10.5s ease-in-out infinite;
+}
+
+.angler-fin-tail-active {
+  animation-duration: 8.5s;
+}
+
+.angler-fin-pectoral,
+.angler-fin-pectoral-active {
+  transform-origin: 178px 154px;
+  animation: angler-pectoral-sway 9.5s ease-in-out infinite;
+}
+
+.angler-fin-pectoral-active {
+  animation-duration: 8s;
 }
 
 /* Mid-ocean ambient silhouette fish smoothly swimming left-to-right */
@@ -496,7 +578,14 @@
 
   .abyss-particle,
   .abyss-orb,
-  .sunken-ship-biolum,
+  .angler-drift-x,
+  .angler-drift-y,
+  .angler-lure-bob,
+  .angler-lure-pulse,
+  .angler-fin-tail,
+  .angler-fin-tail-active,
+  .angler-fin-pectoral,
+  .angler-fin-pectoral-active,
   .ambient-fish-swim,
   .ambient-fish-bob,
   .cursor-water-ripple,

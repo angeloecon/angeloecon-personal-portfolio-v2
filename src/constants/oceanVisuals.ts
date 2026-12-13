@@ -3,7 +3,32 @@ import type {
   AbyssParticle,
   AmbientFishLane,
   TechBubbleItem,
+  WreckRibSpec,
 } from '@/types/GlobalTypes';
+
+export const ANGLER_TOUCH_REVEAL_MS = 2500;
+
+export const SUNKEN_SHIP_COLORS = {
+  fog: 0x020611,
+  hemiSky: 0x1f6d8c,
+  hemiGround: 0x01050c,
+  backLight: 0x2d8fb0,
+  frontLight: 0x0e3d59,
+  hull: 0x0a2135,
+  darkTimber: 0x061524,
+  mast: 0x0c273d,
+  sail: 0x10324a,
+  seabed: 0x030b16,
+} as const;
+
+export const SUNKEN_SHIP_RIBS: readonly WreckRibSpec[] = [
+  { x: -0.95, y: 1.55, z: 1.05, rz: 0.14, s: 1.0 },
+  { x: -0.45, y: 1.38, z: 1.08, rz: -0.1, s: 0.85 },
+  { x: 0.05, y: 1.32, z: 1.06, rz: 0.22, s: 0.92 },
+  { x: 0.55, y: 1.48, z: 1.05, rz: -0.18, s: 1.05 },
+  { x: -0.65, y: 1.45, z: -1.04, rz: 0.1, s: 0.95 },
+  { x: 0.35, y: 1.42, z: -1.04, rz: -0.15, s: 0.88 },
+];
 
 export const INTERACTIVE_CURSOR_SELECTOR =
   'a, button, input, textarea, select, [role="button"], [tabindex]:not([tabindex="-1"])';

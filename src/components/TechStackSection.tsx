@@ -23,7 +23,7 @@ export function TechStackSection() {
       <div className="relative z-10 mx-auto w-full max-w-[1240px] px-6">
         <div className="mb-14 sm:mb-18">
           <p className="font-mono text-xs tracking-wide text-[#9ce8f5] tabular-nums">
-            01 · Sunlight Zone · 200m
+            Sunlight Zone · 200m
           </p>
           <h2 className="mt-3 font-display text-[clamp(2.1rem,3.8vw,3.35rem)] font-bold tracking-tight text-[#f4fcff]">
             Tech Stack

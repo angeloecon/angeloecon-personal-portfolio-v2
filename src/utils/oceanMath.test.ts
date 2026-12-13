@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  ANGLER_TOUCH_REVEAL_MS,
   DEPTH_GAUGE_STOPS,
   computeAmbientFishLaneSpec,
+  computeAnglerFishRevealState,
   computeBubbleTravel,
   computeCursorDepthProfile,
   computeDepthMetrics,
@@ -11,6 +13,7 @@ import {
   computePlanetarySpinStep,
   computePreloaderWaveOffset,
   computeSkyParallax,
+  computeSunkenShipParallax,
   createRandomBubbleBurst,
   filterGalleryItems,
   formatDepthMeters,
@@ -226,4 +229,40 @@ test('computePlanetarySpinStep advances Y-axis rotation left-to-right and comput
 
   assert.equal(computeEquirectangularXScale(0.5), 1);
   assert.ok(computeEquirectangularXScale(0.2) > 1.5);
+});
+
+test('computeAnglerFishRevealState camouflages body at rest and illuminates on hover or touch', () => {
+  assert.equal(ANGLER_TOUCH_REVEAL_MS, 2500);
+
+  const resting = computeAnglerFishRevealState(false, false);
+  assert.equal(resting.isRevealed, false);
+  assert.ok(resting.bodyOpacity >= 0.03 && resting.bodyOpacity <= 0.08);
+  assert.equal(resting.lampScale, 1);
+  assert.equal(resting.tiltDeg, 0);
+
+  const hovered = computeAnglerFishRevealState(true, false);
+  assert.equal(hovered.isRevealed, true);
+  assert.ok(hovered.bodyOpacity >= 0.75 && hovered.bodyOpacity <= 0.9);
+  assert.ok(hovered.lampScale > 1.3);
+  assert.ok(hovered.castLightOpacity > 0.8);
+  assert.notEqual(hovered.tiltDeg, 0);
+
+  const touched = computeAnglerFishRevealState(false, true);
+  assert.equal(touched.isRevealed, true);
+  assert.equal(touched.bodyOpacity, hovered.bodyOpacity);
+});
+
+test('computeSunkenShipParallax returns bounded subtle 3D offsets for pointer and scroll inputs', () => {
+  const neutral = computeSunkenShipParallax(0, 0, 0.5);
+  assert.equal(neutral.cameraX, 0);
+  assert.equal(neutral.cameraY, 0);
+  assert.equal(neutral.yawOffset, 0);
+
+  const rightTop = computeSunkenShipParallax(2, 2, 1);
+  assert.ok(rightTop.cameraX > 0 && rightTop.cameraX <= 1.2);
+  assert.ok(Math.abs(rightTop.yawOffset) <= 0.06);
+
+  const leftBottom = computeSunkenShipParallax(-2, -2, 0);
+  assert.ok(leftBottom.cameraX < 0 && leftBottom.cameraX >= -1.2);
+  assert.ok(leftBottom.cameraY > rightTop.cameraY);
 });

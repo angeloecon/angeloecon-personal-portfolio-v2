@@ -19,7 +19,6 @@ export function DepthCursorOverlay({
     ringRef,
     dotRef,
     spotlightRef,
-    textureRef,
   } = useDepthCursor(profile);
 
   if (!enabled || typeof document === 'undefined') {
@@ -46,16 +45,6 @@ export function DepthCursorOverlay({
             opacity: flashlightOpacity,
             background: `radial-gradient(circle ${profile.spotlightRadiusPx}px at var(--cursor-x, -300px) var(--cursor-y, -300px), rgba(64, 240, 255, 0.24) 0%, rgba(28, 188, 224, 0.12) 38%, rgba(10, 112, 160, 0.04) 66%, transparent 100%)`,
             mixBlendMode: 'screen',
-          }}
-        />
-
-        <div
-          ref={textureRef}
-          className="abyss-hidden-contours pointer-events-none fixed inset-0 transition-opacity duration-500"
-          style={{
-            opacity: flashlightOpacity * 0.78,
-            WebkitMaskImage: `radial-gradient(circle ${Math.round(profile.spotlightRadiusPx * 0.72)}px at var(--cursor-x, -300px) var(--cursor-y, -300px), rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%)`,
-            maskImage: `radial-gradient(circle ${Math.round(profile.spotlightRadiusPx * 0.72)}px at var(--cursor-x, -300px) var(--cursor-y, -300px), rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%)`,
           }}
         />
       </div>

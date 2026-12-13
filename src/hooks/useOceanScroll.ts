@@ -224,25 +224,6 @@ function registerSectionAnimations(container: HTMLElement): void {
       },
     });
   }
-
-  const sunkenShipEl = container.querySelector<HTMLElement>('.abyss-ship-parallax');
-  if (sunkenShipEl) {
-    gsap.fromTo(
-      sunkenShipEl,
-      { y: 42, xPercent: -2.2 },
-      {
-        y: -26,
-        xPercent: 2.2,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#contact',
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 1.3,
-        },
-      },
-    );
-  }
 }
 
 export function useOceanScroll() {

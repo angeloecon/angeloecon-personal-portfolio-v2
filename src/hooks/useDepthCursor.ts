@@ -33,7 +33,6 @@ export function useDepthCursor(profile: CursorDepthProfile) {
   const ringRef = useRef<HTMLDivElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
   const spotlightRef = useRef<HTMLDivElement | null>(null);
-  const textureRef = useRef<HTMLDivElement | null>(null);
 
   const targetPosRef = useRef({ x: -200, y: -200 });
   const currentPosRef = useRef({ x: -200, y: -200 });
@@ -107,10 +106,6 @@ export function useDepthCursor(profile: CursorDepthProfile) {
         spotlightRef.current.style.setProperty('--cursor-x', `${cx}px`);
         spotlightRef.current.style.setProperty('--cursor-y', `${cy}px`);
       }
-      if (textureRef.current) {
-        textureRef.current.style.setProperty('--cursor-x', `${cx}px`);
-        textureRef.current.style.setProperty('--cursor-y', `${cy}px`);
-      }
 
       rafId = requestAnimationFrame(animate);
     };
@@ -136,6 +131,5 @@ export function useDepthCursor(profile: CursorDepthProfile) {
     ringRef,
     dotRef,
     spotlightRef,
-    textureRef,
   };
 }

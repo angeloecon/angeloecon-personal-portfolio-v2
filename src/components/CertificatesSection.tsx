@@ -31,7 +31,7 @@ export function CertificatesSection({ onModalOpenChange }: CertificatesSectionPr
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="font-mono text-xs tracking-wide text-[#88dcf2] tabular-nums">
-              02 · Twilight Zone · 600m
+              Twilight Zone · 600m
             </p>
             <h2 className="mt-3 font-display text-[clamp(1.95rem,3.4vw,3rem)] font-bold tracking-tight text-[#f4fcff]">
               Certificates & Honors

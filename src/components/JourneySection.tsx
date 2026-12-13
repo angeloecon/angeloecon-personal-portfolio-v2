@@ -6,7 +6,7 @@ export function JourneySection() {
       <div className="mx-auto max-w-[1240px] px-6">
         <div className="max-w-2xl">
           <p className="font-mono text-xs tracking-wide text-[#7cd1ee] tabular-nums">
-            03 · Midnight Zone · 1,800m
+            Midnight Zone · 1,800m
           </p>
           <h2 className="mt-3 font-display text-[clamp(1.95rem,3.4vw,3rem)] font-bold tracking-tight text-[#f0f9ff]">
             The Journey So Far

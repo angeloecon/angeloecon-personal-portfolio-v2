@@ -1,8 +1,10 @@
 import type {
   ActiveBubble,
   AmbientFishLaneSpec,
+  AnglerFishRevealState,
   BurstBubbleParticle,
   SkyParallaxTarget,
+  SunkenShipParallaxOffset,
 } from '@/types/GlobalTypes';
 import { clamp } from './math';
 
@@ -197,4 +199,45 @@ export function drawBubbleParticle(
   }
 
   ctx.restore();
+}
+
+export function computeAnglerFishRevealState(
+  isHoveredOrFocused: boolean,
+  isTouchRevealed: boolean,
+): AnglerFishRevealState {
+  const isRevealed = Boolean(isHoveredOrFocused || isTouchRevealed);
+  if (isRevealed) {
+    return {
+      isRevealed: true,
+      bodyOpacity: 0.86,
+      lampScale: 1.55,
+      lampGlowOpacity: 1,
+      castLightOpacity: 0.92,
+      tiltDeg: -2.4,
+    };
+  }
+  return {
+    isRevealed: false,
+    bodyOpacity: 0.055,
+    lampScale: 1,
+    lampGlowOpacity: 0.74,
+    castLightOpacity: 0.08,
+    tiltDeg: 0,
+  };
+}
+
+export function computeSunkenShipParallax(
+  pointerNormX: number,
+  pointerNormY: number,
+  sectionScrollRatio: number,
+): SunkenShipParallaxOffset {
+  const px = clamp(pointerNormX, -1, 1);
+  const py = clamp(pointerNormY, -1, 1);
+  const scroll = clamp(sectionScrollRatio, 0, 1);
+
+  return {
+    cameraX: Number((px * 0.68 + (scroll - 0.5) * 0.45).toFixed(4)),
+    cameraY: Number((py * 0.28 + (0.5 - scroll) * 0.65).toFixed(4)),
+    yawOffset: Number((px * 0.045).toFixed(4)),
+  };
 }
