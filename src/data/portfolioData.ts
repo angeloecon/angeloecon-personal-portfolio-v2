@@ -11,14 +11,12 @@ export const PORTFOLIO_PROFILE: PortfolioProfile = {
   name: 'Angelo Econ',
   role: 'Full-Stack Web Developer',
   heroIntro:
-    'Hi, I\'m Angelo, a passionate full-stack web developer dedicated to crafting innovative and user-friendly digital experiences. With a strong foundation in both front-end and back-end technologies, I thrive on transforming ideas into functional and visually appealing web applications. My goal is to create seamless and engaging user experiences that leave a lasting impact.',
+    "I'm Angelo, a full-stack web developer based in Davao. I build web applications with TypeScript, Next.js, Express, and SQL, focusing on clean interfaces and reliable backends.",
   location: 'Davao, Philippines',
   email: 'econ7341@gmail.com',
   socials: [
     { label: 'GitHub', href: 'https://github.com/angeloecon' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/angelo-econ-193973315/' },
-    { label: 'Dribbble', href: 'https://dribbble.com' },
-    { label: 'X / Twitter', href: 'https://x.com' },
   ],
 };
 
@@ -107,41 +105,39 @@ export const TECH_STACK_BUBBLES: TechBubbleItem[] = [
   {
     id: 'firebase',
     name: 'Firebase',
-    size: 'lg',
-    floatAmp: 10,
-    floatDuration: 3.0,
-    floatDelay: 0.8,
-    desktopOffsetY: 8,
+    size: 'md',
+    floatAmp: 9,
+    floatDuration: 3.2,
+    floatDelay: 0.35,
+    desktopOffsetY: 18,
   },
   {
     id: 'figma',
     name: 'Figma',
-    size: 'lg',
-    floatAmp: 10,
-    floatDuration: 3.0,
-    floatDelay: 0.8,
-    desktopOffsetY: 8,
+    size: 'sm',
+    floatAmp: 7,
+    floatDuration: 2.85,
+    floatDelay: 1.05,
+    desktopOffsetY: 0,
   },
   {
     id: 'git',
     name: 'Git',
-    size: 'lg',
-    floatAmp: 10,
-    floatDuration: 3.0,
-    floatDelay: 0.8,
-    desktopOffsetY: 8,
+    size: 'md',
+    floatAmp: 8,
+    floatDuration: 3.45,
+    floatDelay: 0.6,
+    desktopOffsetY: 26,
   },
   {
     id: 'dbeaver',
-    name: 'Dbeaver',
-    size: 'lg',
-    floatAmp: 10,
-    floatDuration: 3.0,
-    floatDelay: 0.8,
-    desktopOffsetY: 8,
-  }
-  
-  
+    name: 'DBeaver',
+    size: 'sm',
+    floatAmp: 9,
+    floatDuration: 3.15,
+    floatDelay: 1.25,
+    desktopOffsetY: 12,
+  },
 ];
 
 export const CERTIFICATES: CertificateItem[] = [
@@ -152,7 +148,7 @@ export const CERTIFICATES: CertificateItem[] = [
     date: 'May 2026',
     credentialId: 'b86745df-f171-4dc2-86a0-502b299ba24a',
     summary:
-      'Completed Networking Basics covering  the basics of computer networking and discover how networks operate.',
+      'Covered core computer networking concepts, including IP addressing, protocols, routing, and how devices communicate across networks.',
     accentHex: '#38bdf8',
     imageUrl: '/images/certificates/certificate_CISCO_Econ.webp',
   },
@@ -163,7 +159,7 @@ export const CERTIFICATES: CertificateItem[] = [
     date: 'May 2026',
     credentialId: 'CR98IIOIUHA2',
     summary:
-      'Completed Web Accessibility & Inclusive Interaction covering the basics of web accessibility, including accessibility principles, inclusive design, and assistive technologies.',
+      'Covered core cybersecurity concepts, common threats and vulnerabilities, security frameworks, and everyday tools used to protect systems and data.',
     accentHex: '#2dd4bf',
     imageUrl: '/images/certificates/certificate_coursera_foundation_cybersec_econ.webp',
   },
@@ -174,7 +170,7 @@ export const CERTIFICATES: CertificateItem[] = [
     date: 'May 2026',
     credentialId: 'GR5OL3VWIRNZ',
     summary:
-      'Completed Technical Support Fundamentals covering the basics of IT support, including troubleshooting, customer service, networking, operating systems, system administration, and security.',
+      'Covered foundational IT support skills, including hardware and OS troubleshooting, networking basics, system administration, and security practices.',
     accentHex: '#60a5fa',
     imageUrl: '/images/certificates/certificate_coursera_tech_supp_econ.webp',
   },
@@ -183,22 +179,22 @@ export const CERTIFICATES: CertificateItem[] = [
     title: 'Educational Trip Completion',
     issuer: 'WATT',
     date: 'Nov 2026',
-    credentialId: '---------',
     summary:
-      'Completed Educational Trip to Jairosoft Inc., ActiveSystem Software Inc., Davao City Central Communication & Emergency Response Center, and Public Safety & Security Office (PSSO) to gain practical insights into real-world applications of web development and IT solutions.',
+      'Completed an educational industry tour across Jairosoft Inc., ActiveSystem Software Inc., Davao City Central 911, and PSSO, observing real-world software workflows and public safety systems.',
     accentHex: '#60a5fa',
     imageUrl: '/images/certificates/certificate_of_completion_image_educational_trip.webp',
-  }
+  },
 ];
 
 export const JOURNEY_MILESTONES: JourneyMilestone[] = [
   {
     id: 'journey-1-2026',
     date: '2026',
-    depthTag: '1,200m · Midnight Zone',
+    depthTag: '2,000m · Midnight Zone',
     company: 'JAIROSOFT INC.',
     location: 'Buhangin, Davao City, Davao del Sur, PH',
-    description: 'Learned how AI can be harnessed to improve business operation efficiency and productivity.',
+    description:
+      'Saw how Jairosoft integrates AI tools into day-to-day software delivery and business operations.',
     keylearnings: [
       'Agile Workflow',
       'Communication Skill',
@@ -209,11 +205,11 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
   {
     id: 'journey-2-2026',
     date: '2026',
-    depthTag: '1,650m · Bathypelagic',
+    depthTag: '2,250m · Bathypelagic',
     company: 'ACTIVESYSTEM SOFTWARE INC',
     location: '4F, Landco Building, J.P. Laurel Ave, Poblacion District, Davao City, Davao del Sur, PH',
     description:
-      'Gained knowledge in POS system integration and database migration, enhancing my understanding of backend development and data management.',
+      'Observed how ActiveSystem handles POS system integrations and database migrations in production environments.',
     keylearnings: [
       'Component-Driven Design',
       'POS System Integration',
@@ -223,11 +219,11 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
   {
     id: 'journey-3-2026',
     date: '2026',
-    depthTag: '2,100m · Deep Shelf',
+    depthTag: '2,500m · Deep Shelf',
     company: 'DAVAO CITY CENTRAL COMMUNICATION & EMERGENCY RESPONSE CENTER',
     location: 'Central 911, Bldg Daang Patnubay, Talomo, Davao City, Davao del Sur, PH',
     description:
-      'Learned and witnessed the importance of effective communication and emergency response systems in public safety.',
+      'Toured Davao City Central 911 to see how dispatch communication, search and rescue, and emergency response units coordinate in real time.',
     keylearnings: [
       'Communication',
       'Search & Rescue Systems',
@@ -237,11 +233,11 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
   {
     id: 'journey-4-2026',
     date: '2026',
-    depthTag: '2,600m · Foundation',
+    depthTag: '2,750m · Lower Midnight',
     company: 'PUBLIC SAFETY & SECURITY OFFICE (PSSO)',
     location: 'Daang Patnubay, Talomo, Davao City, Davao del Sur, PH',
     description:
-      'Gained insights into public safety protocols and emergency response strategies, emphasizing the significance of preparedness and rapid response in critical situations.',
+      'Visited PSSO to learn how city-wide safety protocols, monitoring, and rapid-response coordination are managed.',
     keylearnings: [
       'Emergency Response Systems',
       'Emergency Communication Protocols',

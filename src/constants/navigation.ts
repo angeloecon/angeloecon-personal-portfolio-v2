@@ -8,6 +8,13 @@ export const THEME_ICON_SRCS = {
   moon: '/images/darkLightIcons/moon.png',
 } as const;
 
+export const NAV_RAIL_BREAKPOINT_PX = 1360;
+
+export const MOBILE_NAV_TRANSITION = {
+  closeDurationMs: 320,
+  navigateDelayMs: 140,
+} as const;
+
 export const DEPTH_RAIL_CONFIG = {
   heightPx: 270,
   minorTicksPerSegment: 3,

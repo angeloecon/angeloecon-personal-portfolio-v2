@@ -5,14 +5,14 @@ export function JourneySection() {
     <section id="journey" data-testid="journey-section" className="relative py-28 sm:py-36">
       <div className="mx-auto max-w-[1240px] px-6">
         <div className="max-w-2xl">
-          <p className="font-mono text-xs tracking-wide text-[#7cd1ee] tabular-nums">
-            Midnight Zone · 1,800m
-          </p>
-          <h2 className="mt-3 font-display text-[clamp(1.95rem,3.4vw,3rem)] font-bold tracking-tight text-[#f0f9ff]">
+          <h2 className="font-display text-[clamp(1.85rem,3.2vw,2.85rem)] font-bold leading-[1.15] tracking-[0.02em] text-[#f0f9ff]">
             The Journey So Far
           </h2>
+          <p className="mt-2 font-mono text-xs tracking-wide text-[#7cd1ee]/85 tabular-nums">
+            2,000m · Midnight Zone
+          </p>
           <p className="mt-4 text-base leading-relaxed text-[#a8c8df]">
-            Key chapters across engineering, interactive design, and visual computing — tracked live as you descend the ocean trench.
+            Industry visits and on-site sessions across Davao software teams and public safety centers.
           </p>
         </div>
 
@@ -57,7 +57,7 @@ export function JourneySection() {
                     </span>
                   </div>
 
-                  <h3 className="mt-2.5 font-display text-xl font-bold text-white sm:text-2xl">
+                  <h3 className="mt-2.5 font-sans text-xl font-bold text-white sm:text-2xl">
                     {item.company}
                   </h3>
 

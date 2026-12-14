@@ -30,17 +30,29 @@ import {
   getCelestialLayout,
 } from '@/utils/webglHorizon';
 
-export function HeroHorizonCanvas({ theme }: HeroHorizonCanvasProps) {
+export function HeroHorizonCanvas({ theme, onReady }: HeroHorizonCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const targetNightRef = useRef(theme === 'dark' ? 1 : 0);
+  const onReadyRef = useRef(onReady);
 
   useEffect(() => {
     targetNightRef.current = theme === 'dark' ? 1 : 0;
   }, [theme]);
 
   useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
+
+  useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
+
+    let hasNotifiedReady = false;
+    const notifyReady = () => {
+      if (hasNotifiedReady) return;
+      hasNotifiedReady = true;
+      onReadyRef.current?.();
+    };
 
     const isSoftwareGl = detectSoftwareWebGL();
     let renderer: THREE.WebGLRenderer;
@@ -51,6 +63,7 @@ export function HeroHorizonCanvas({ theme }: HeroHorizonCanvasProps) {
         powerPreference: 'high-performance',
       });
     } catch {
+      notifyReady();
       return;
     }
 
@@ -215,6 +228,7 @@ export function HeroHorizonCanvas({ theme }: HeroHorizonCanvasProps) {
         renderer.setSize(w, h, false);
         nightSkyUniforms.uResolution.value.set(w, h);
         renderer.render(scene, camera);
+      notifyReady();
       }
     });
     resizeObserver.observe(container);
@@ -358,6 +372,7 @@ export function HeroHorizonCanvas({ theme }: HeroHorizonCanvasProps) {
       shimmerUniforms.uSunX.value = 0.5 + parallaxAnchorX / HORIZON_WATER_WIDTH;
 
       renderer.render(scene, camera);
+      notifyReady();
 
       if (prefersReducedMotion && Math.abs(currentNight - targetNightRef.current) < 0.005) {
         frameId = window.setTimeout(tick, 180);

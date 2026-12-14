@@ -6,6 +6,7 @@ export {
   computeDepthMetrics,
   computeFishPose,
   computeMinorTickPercents,
+  computeSectionAnchoredDepth,
   formatDepthMeters,
   resolveActiveDepthStop,
 } from './oceanDepth';
@@ -33,6 +34,7 @@ export type {
   DepthMetrics,
   FishPose,
   OceanZoneKey,
+  SectionAnchoredDepth,
   SkyParallaxTarget,
   SunkenShipParallaxOffset,
 } from '@/types/GlobalTypes';

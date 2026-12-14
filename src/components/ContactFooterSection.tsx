@@ -94,23 +94,22 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
       <div className="pointer-events-none relative z-20 mx-auto max-w-[1240px] px-6">
         <div className="abyss-reveal grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="pointer-events-auto lg:col-span-5">
-            <p className="font-mono text-xs tracking-wide text-[#5ce8f5] tabular-nums">
-              The Abyss · 4,000m
-            </p>
-            <h2 className="mt-3 font-display text-[clamp(2rem,3.6vw,3.15rem)] font-bold tracking-tight text-white">
+            <h2 className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-bold leading-[1.15] tracking-[0.02em] text-white">
               Join Me in the Deep
             </h2>
-            <p className="mt-5 text-base leading-relaxed text-[#a6c2d8]">
-              Have an ambitious interactive site, or design
-              engineering collaboration in mind? Send a transmission below and I
-              will respond promptly.
+            <p className="mt-2 font-mono text-xs tracking-wide text-[#5ce8f5]/80 tabular-nums">
+              4,000m · The Abyss
+            </p>
+            <p className="mt-4 text-base leading-relaxed text-[#a6c2d8]">
+              Have a project, role, or collaboration in mind? Drop a message
+              below and I&apos;ll get back to you.
             </p>
 
             <div className="mt-8 border-t border-cyan-200/12 pt-6">
               <p className="text-xs font-medium text-[#7fa7c4]">Direct Email</p>
               <a
                 href={`mailto:${PORTFOLIO_PROFILE.email}`}
-                className="mt-2 inline-flex items-center gap-2 font-display text-lg font-semibold text-[#6bf0fa] transition-colors hover:text-white"
+                className="mt-2 inline-flex items-center gap-2 font-sans text-lg font-semibold text-[#6bf0fa] transition-colors hover:text-white"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 <span>{PORTFOLIO_PROFILE.email}</span>
@@ -137,29 +136,12 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
           </div>
 
           <div className="pointer-events-auto relative lg:col-span-7">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-16 -right-14 h-80 w-80 rounded-full"
-              style={{
-                background:
-                  'radial-gradient(circle, rgba(34, 211, 238, 0.16) 0%, rgba(14, 165, 233, 0.05) 42%, transparent 72%)',
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-16 -left-14 h-72 w-80 rounded-full"
-              style={{
-                background:
-                  'radial-gradient(circle, rgba(45, 212, 191, 0.13) 0%, rgba(13, 148, 136, 0.04) 44%, transparent 72%)',
-              }}
-            />
-
-            <div className="relative rounded-2xl border border-cyan-300/22 bg-[#041022]/90 p-6 sm:p-8 shadow-[0_0_64px_rgba(56,232,245,0.12)]">
+            <div className="relative rounded-2xl border border-slate-300/14 bg-[#041022]/88 p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
               {submittedPayload ? (
                 <div data-testid="contact-confirmation" className="py-4">
                   <div className="flex items-center gap-3 text-[#4cf0fc]">
                     <CheckCircle2 className="h-6 w-6 shrink-0" aria-hidden="true" />
-                    <h3 className="font-display text-xl font-bold text-white">
+                    <h3 className="font-sans text-xl font-bold text-white">
                       Message Received
                     </h3>
                   </div>
@@ -321,7 +303,7 @@ export function ContactFooterSection({ onNavigate }: ContactFooterSectionProps) 
         <footer className="abyss-reveal pointer-events-auto mt-40 border-t border-cyan-200/12 pt-8 sm:mt-36">
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div>
-              <p className="font-display text-base font-bold text-white">
+              <p className="font-brand text-base font-bold tracking-[0.04em] text-white">
                 {PORTFOLIO_PROFILE.name}
               </p>
               <p className="mt-1 text-xs text-[#799ab5]">

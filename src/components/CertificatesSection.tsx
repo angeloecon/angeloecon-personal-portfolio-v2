@@ -28,20 +28,20 @@ export function CertificatesSection({ onModalOpenChange }: CertificatesSectionPr
   return (
     <section id="certificates" className="relative overflow-hidden py-24 sm:py-32">
       <div className="mx-auto max-w-[1240px] px-6">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-cyan-200/12 pb-8 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <p className="font-mono text-xs tracking-wide text-[#88dcf2] tabular-nums">
-              Twilight Zone · 600m
-            </p>
-            <h2 className="mt-3 font-display text-[clamp(1.95rem,3.4vw,3rem)] font-bold tracking-tight text-[#f4fcff]">
+            <h2 className="font-display text-[clamp(1.85rem,3.2vw,2.85rem)] font-bold leading-[1.15] tracking-[0.02em] text-[#f4fcff]">
               Certificates & Honors
             </h2>
+            <p className="mt-2 font-mono text-xs tracking-wide text-[#91c4dc] tabular-nums">
+              1,000m · Twilight Zone
+            </p>
             <p className="mt-4 text-base leading-relaxed text-[#bedff0]">
-              Verified credentials that interlace into place as you dive deeper. Select any certificate to inspect the full credential view.
+              Courses and industry certifications I&apos;ve completed. Click any card to view the full certificate.
             </p>
           </div>
           <p className="font-mono text-xs text-[#91c4dc] tabular-nums">
-            {CERTIFICATES.length} Verified Credentials
+            {CERTIFICATES.length} Credentials
           </p>
         </div>
 
@@ -84,7 +84,7 @@ export function CertificatesSection({ onModalOpenChange }: CertificatesSectionPr
                       </span>
                     </div>
 
-                    <h3 className="mt-2.5 font-display text-lg font-semibold leading-snug text-white sm:text-xl">
+                    <h3 className="mt-2.5 font-sans text-lg font-semibold leading-snug text-white sm:text-xl">
                       {cert.title}
                     </h3>
 
@@ -125,7 +125,7 @@ export function CertificatesSection({ onModalOpenChange }: CertificatesSectionPr
                   </p>
                   <h3
                     id="certificate-modal-title"
-                    className="mt-1 font-display text-xl font-bold text-white"
+                    className="mt-1 font-sans text-xl font-bold text-white"
                   >
                     {selectedCert.title}
                   </h3>
@@ -144,7 +144,7 @@ export function CertificatesSection({ onModalOpenChange }: CertificatesSectionPr
 
               <div className="p-6">
                 <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-cyan-200/20">
-                  <CertificateArtwork certificate={selectedCert} detailed />
+                  <CertificateArtwork key={selectedCert.id} certificate={selectedCert} detailed />
                 </div>
 
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -154,9 +154,13 @@ export function CertificatesSection({ onModalOpenChange }: CertificatesSectionPr
                 </div>
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4 text-xs text-[#91bed6]">
-                  <span className="font-mono tabular-nums">
-                    Credential ID: {selectedCert.credentialId}
-                  </span>
+                  {selectedCert.credentialId ? (
+                    <span className="font-mono tabular-nums">
+                      Credential ID: {selectedCert.credentialId}
+                    </span>
+                  ) : (
+                    <span />
+                  )}
                   <button
                     type="button"
                     onClick={handleClose}

@@ -1,9 +1,134 @@
 import type {
   CursorDepthProfile,
+  DepthGaugeStop,
   DepthMetrics,
   FishPose,
+  OceanZoneKey,
+  SectionAnchoredDepth,
 } from '@/types/GlobalTypes';
 import { clamp } from './math';
+
+function resolveOceanZoneFromDepth(depthMeters: number): {
+  zone: OceanZoneKey;
+  zoneLabel: string;
+  isLightSurface: boolean;
+} {
+  if (depthMeters < 170) {
+    return {
+      zone: 'surface',
+      zoneLabel: 'The Surface',
+      isLightSurface: true,
+    };
+  }
+  if (depthMeters < 2000) {
+    return {
+      zone: 'twilight',
+      zoneLabel: 'Twilight Zone',
+      isLightSurface: false,
+    };
+  }
+  if (depthMeters < 3500) {
+    return {
+      zone: 'midnight',
+      zoneLabel: 'Midnight Zone',
+      isLightSurface: false,
+    };
+  }
+  return {
+    zone: 'abyss',
+    zoneLabel: 'The Abyss',
+    isLightSurface: false,
+  };
+}
+
+export function computeSectionAnchoredDepth(
+  scrollY: number,
+  rawProgress: number,
+  stopAnchors: readonly number[],
+  stops: readonly DepthGaugeStop[],
+  viewportHeight = 0,
+  rawSectionTops?: readonly number[],
+): SectionAnchoredDepth {
+  const progress = clamp(rawProgress, 0, 1);
+
+  if (stops.length === 0 || stopAnchors.length !== stops.length) {
+    const fallback = computeDepthMetrics(progress);
+    return {
+      ...fallback,
+      railProgress: progress,
+      activeSectionId: resolveActiveDepthStop(progress),
+    };
+  }
+
+  const lastIndex = stops.length - 1;
+  if (lastIndex === 0) {
+    const only = stops[0];
+    return {
+      progress,
+      depthMeters: only.depthMeters,
+      railProgress: 0,
+      activeSectionId: only.id,
+      ...resolveOceanZoneFromDepth(only.depthMeters),
+    };
+  }
+
+  const safeScroll = Math.max(0, scrollY);
+  let depthMeters = stops[lastIndex].depthMeters;
+  let railProgress = 1;
+  let activeIndex = lastIndex;
+
+  if (safeScroll <= stopAnchors[0]) {
+    depthMeters = stops[0].depthMeters;
+    railProgress = 0;
+    activeIndex = 0;
+  } else if (safeScroll >= stopAnchors[lastIndex]) {
+    depthMeters = stops[lastIndex].depthMeters;
+    railProgress = 1;
+    activeIndex = lastIndex;
+  } else {
+    for (let i = 0; i < lastIndex; i += 1) {
+      const startY = stopAnchors[i];
+      const endY = stopAnchors[i + 1];
+      if (safeScroll <= endY) {
+        const span = Math.max(endY - startY, 1);
+        const nextRawTop = rawSectionTops?.[i + 1] ?? endY;
+        const switchY =
+          viewportHeight > 0
+            ? clamp(
+                nextRawTop - viewportHeight * 0.5,
+                startY + span * 0.15,
+                endY - span * 0.15,
+              )
+            : startY + span * 0.5;
+
+        let segmentT: number;
+        if (safeScroll <= switchY) {
+          const halfSpan = Math.max(switchY - startY, 1);
+          segmentT = clamp((safeScroll - startY) / halfSpan, 0, 1) * 0.5;
+          activeIndex = i;
+        } else {
+          const halfSpan = Math.max(endY - switchY, 1);
+          segmentT = 0.5 + clamp((safeScroll - switchY) / halfSpan, 0, 1) * 0.5;
+          activeIndex = i + 1;
+        }
+
+        depthMeters = Math.round(
+          stops[i].depthMeters + (stops[i + 1].depthMeters - stops[i].depthMeters) * segmentT,
+        );
+        railProgress = (i + segmentT) / lastIndex;
+        break;
+      }
+    }
+  }
+
+  return {
+    progress,
+    depthMeters,
+    railProgress: clamp(railProgress, 0, 1),
+    activeSectionId: stops[activeIndex].id,
+    ...resolveOceanZoneFromDepth(depthMeters),
+  };
+}
 
 export function computeDepthMetrics(rawProgress: number): DepthMetrics {
   const progress = clamp(rawProgress, 0, 1);

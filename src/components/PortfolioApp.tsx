@@ -1,6 +1,7 @@
 'use client';
 
 import { useOceanScroll } from '@/hooks/useOceanScroll';
+import { usePortfolioReadiness } from '@/hooks/usePortfolioReadiness';
 import { useTheme } from '@/hooks/useTheme';
 import { CertificatesSection } from './CertificatesSection';
 import { ContactFooterSection } from './ContactFooterSection';
@@ -17,6 +18,12 @@ import { TechStackSection } from './TechStackSection';
 export function PortfolioApp() {
   const { theme, toggleTheme } = useTheme();
   const {
+    progress: loadProgress,
+    isReady: isAssetsReady,
+    markHeroSceneReady,
+    markScrollReady,
+  } = usePortfolioReadiness();
+  const {
     scrollContainerRef,
     depth,
     activeSectionId,
@@ -27,7 +34,7 @@ export function PortfolioApp() {
     handlePreloaderReveal,
     handlePreloaderComplete,
     handleNavigate,
-  } = useOceanScroll();
+  } = useOceanScroll(markScrollReady);
 
   return (
     <div
@@ -50,6 +57,8 @@ export function PortfolioApp() {
 
       {!isPreloaderDone && (
         <OceanPreloader
+          progress={loadProgress}
+          isReady={isAssetsReady}
           onRevealStart={handlePreloaderReveal}
           onComplete={handlePreloaderComplete}
         />
@@ -67,7 +76,11 @@ export function PortfolioApp() {
           theme === 'dark' ? 'ocean-depth-canvas-dark' : 'ocean-depth-canvas'
         } relative w-full overflow-hidden transition-[background] duration-500`}
       >
-        <HeroSection theme={theme} onNavigate={handleNavigate} />
+        <HeroSection
+          theme={theme}
+          onNavigate={handleNavigate}
+          onSceneReady={markHeroSceneReady}
+        />
         <TechStackSection />
         <div className="relative overflow-hidden">
           <MidOceanAmbientFish />

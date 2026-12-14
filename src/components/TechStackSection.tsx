@@ -22,12 +22,12 @@ export function TechStackSection() {
 
       <div className="relative z-10 mx-auto w-full max-w-[1240px] px-6">
         <div className="mb-14 sm:mb-18">
-          <p className="font-mono text-xs tracking-wide text-[#9ce8f5] tabular-nums">
-            Sunlight Zone · 200m
-          </p>
-          <h2 className="mt-3 font-display text-[clamp(2.1rem,3.8vw,3.35rem)] font-bold tracking-tight text-[#f4fcff]">
+          <h2 className="font-display text-[clamp(2rem,3.6vw,3.2rem)] font-bold leading-[1.15] tracking-[0.02em] text-[#f4fcff]">
             Tech Stack
           </h2>
+          <p className="mt-2 font-mono text-xs tracking-wide text-[#9ce8f5]/85 tabular-nums">
+            200m · Sunlight Zone
+          </p>
         </div>
 
         <div

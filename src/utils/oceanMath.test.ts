@@ -12,6 +12,7 @@ import {
   computeFishPose,
   computePlanetarySpinStep,
   computePreloaderWaveOffset,
+  computeSectionAnchoredDepth,
   computeSkyParallax,
   computeSunkenShipParallax,
   createRandomBubbleBurst,
@@ -178,12 +179,13 @@ test('createRandomBubbleBurst produces dense randomized micro/medium/large bubbl
   const avgLargeSpeed = large.reduce((s, b) => s + b.velocityY, 0) / large.length;
   assert.ok(avgLargeSpeed > avgMicroSpeed, 'Larger bubbles should rise faster than tiny micro-bubbles');
 
-  assert.equal(TECH_STACK_BUBBLES.length, 9);
+  assert.equal(TECH_STACK_BUBBLES.length, 13);
   assert.deepEqual(
     TECH_STACK_BUBBLES.map((t) => t.name),
     [
       'TypeScript',
       'JavaScript',
+      'CSS',
       'SQL',
       'Java',
       'Express.js',
@@ -191,8 +193,87 @@ test('createRandomBubbleBurst produces dense randomized micro/medium/large bubbl
       'Postman',
       'Tailwind CSS',
       'Firebase',
+      'Figma',
+      'Git',
+      'DBeaver',
     ],
   );
+  const timingSignatures = new Set(
+    TECH_STACK_BUBBLES.map((t) => `${t.floatAmp}-${t.floatDuration}-${t.floatDelay}`),
+  );
+  assert.equal(
+    timingSignatures.size,
+    TECH_STACK_BUBBLES.length,
+    'Every tech bubble should have a distinct float rhythm',
+  );
+});
+
+test('computeSectionAnchoredDepth lands on exact stop meters, rail progress, and 50% viewport midline switches', () => {
+  const anchors = [0, 900, 1850, 3100, 4400, 5600];
+  const viewportHeight = 900;
+
+  DEPTH_GAUGE_STOPS.forEach((stop, index) => {
+    const scrollY = anchors[index];
+    const result = computeSectionAnchoredDepth(
+      scrollY,
+      scrollY / 5600,
+      anchors,
+      DEPTH_GAUGE_STOPS,
+      viewportHeight,
+      anchors,
+    );
+    assert.equal(result.depthMeters, stop.depthMeters);
+    assert.equal(result.activeSectionId, stop.id);
+    assert.ok(
+      Math.abs(result.railProgress - index / (DEPTH_GAUGE_STOPS.length - 1)) < 1e-6,
+      `Expected railProgress at ${stop.id} to align with tick ${index}`,
+    );
+  });
+
+  // Scrolling up from Gallery (4400) while 80% of viewport is still Gallery (scrollY = 4220) stays on Gallery
+  const eightyPercentGallery = computeSectionAnchoredDepth(
+    4220,
+    4220 / 5600,
+    anchors,
+    DEPTH_GAUGE_STOPS,
+    viewportHeight,
+    anchors,
+  );
+  assert.equal(eightyPercentGallery.activeSectionId, 'gallery');
+  assert.ok(eightyPercentGallery.railProgress > 0.7 && eightyPercentGallery.railProgress < 0.8);
+
+  // Exact 50% horizontal midline between Journey (3100) and Gallery (4400) is scrollY = 4400 - 450 = 3950
+  const justAboveMidline = computeSectionAnchoredDepth(
+    3940,
+    3940 / 5600,
+    anchors,
+    DEPTH_GAUGE_STOPS,
+    viewportHeight,
+    anchors,
+  );
+  assert.equal(justAboveMidline.activeSectionId, 'journey');
+
+  const justBelowMidline = computeSectionAnchoredDepth(
+    3960,
+    3960 / 5600,
+    anchors,
+    DEPTH_GAUGE_STOPS,
+    viewportHeight,
+    anchors,
+  );
+  assert.equal(justBelowMidline.activeSectionId, 'gallery');
+
+  // Scrolling up from Abyss (5600) while 80% of viewport is still Gallery (scrollY = 4580) stays on Gallery
+  const galleryBelowTop = computeSectionAnchoredDepth(
+    4580,
+    4580 / 5600,
+    anchors,
+    DEPTH_GAUGE_STOPS,
+    viewportHeight,
+    anchors,
+  );
+  assert.equal(galleryBelowTop.activeSectionId, 'gallery');
+  assert.ok(galleryBelowTop.railProgress > 0.8 && galleryBelowTop.railProgress < 0.9);
 });
 
 test('DEPTH_GAUGE_STOPS, formatDepthMeters, and resolveActiveDepthStop map 0m-4,000m stops accurately', () => {

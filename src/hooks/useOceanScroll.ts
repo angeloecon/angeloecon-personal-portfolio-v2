@@ -9,63 +9,58 @@ import type { DepthMetrics, FishPose } from '@/types/GlobalTypes';
 import {
   computeDepthMetrics,
   computeFishPose,
-  resolveActiveDepthStop,
+  computeSectionAnchoredDepth,
 } from '@/utils/oceanDepth';
 
-function registerDepthGaugeTriggers(
+function measureSectionAnchors(
   container: HTMLElement,
-  onSectionActive: (sectionId: string) => void,
-): void {
+  limitY: number,
+): { anchors: number[]; rawTops: number[] } {
+  const maxScroll = Math.max(limitY, 1);
+  const currentScrollY = window.scrollY;
+  const anchors: number[] = [];
+  const rawTops: number[] = [];
+
+  DEPTH_GAUGE_STOPS.forEach((stop, index) => {
+    if (index === 0) {
+      anchors.push(0);
+      rawTops.push(0);
+      return;
+    }
+
+    const sectionEl = container.querySelector<HTMLElement>(stop.href);
+    const prevAnchor = anchors[index - 1] ?? 0;
+    const prevRawTop = rawTops[index - 1] ?? 0;
+    if (!sectionEl) {
+      const fallbackY = Math.round((index / Math.max(DEPTH_GAUGE_STOPS.length - 1, 1)) * maxScroll);
+      const safeFallback = Math.max(prevAnchor + 1, Math.min(fallbackY, maxScroll));
+      anchors.push(safeFallback);
+      rawTops.push(Math.max(prevRawTop + 1, fallbackY));
+      return;
+    }
+
+    const rawTop = Math.round(sectionEl.getBoundingClientRect().top + currentScrollY);
+    const clampedTop = Math.min(Math.max(rawTop, prevAnchor + 1), maxScroll);
+    anchors.push(clampedTop);
+    rawTops.push(Math.max(rawTop, prevRawTop + 1));
+  });
+
+  return { anchors, rawTops };
+}
+
+function syncDepthGaugeDom(railProgress: number): void {
   const depthTrackEl = document.querySelector<HTMLElement>('[data-testid="depth-gauge-track"]');
   const depthMarkerEl = document.querySelector<HTMLElement>('[data-testid="depth-gauge-marker"]');
   const depthFillEl = document.querySelector<HTMLElement>('[data-testid="depth-gauge-fill"]');
 
   if (depthTrackEl && depthMarkerEl) {
-    gsap.fromTo(
-      depthMarkerEl,
-      { y: 0 },
-      {
-        y: () => depthTrackEl.offsetHeight || DEPTH_RAIL_CONFIG.heightPx,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: container,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: true,
-          invalidateOnRefresh: true,
-        },
-      },
-    );
+    const trackHeight = depthTrackEl.offsetHeight || DEPTH_RAIL_CONFIG.heightPx;
+    depthMarkerEl.style.transform = `translate3d(0, ${(railProgress * trackHeight).toFixed(2)}px, 0)`;
   }
 
   if (depthFillEl) {
-    gsap.fromTo(
-      depthFillEl,
-      { scaleY: 0 },
-      {
-        scaleY: 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: container,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: true,
-        },
-      },
-    );
+    depthFillEl.style.transform = `scaleY(${railProgress.toFixed(4)})`;
   }
-
-  DEPTH_GAUGE_STOPS.forEach((stop) => {
-    const sectionEl = container.querySelector<HTMLElement>(stop.href);
-    if (!sectionEl) return;
-    ScrollTrigger.create({
-      trigger: sectionEl,
-      start: 'top 46%',
-      end: 'bottom 46%',
-      onEnter: () => onSectionActive(stop.id),
-      onEnterBack: () => onSectionActive(stop.id),
-    });
-  });
 }
 
 function registerSectionAnimations(container: HTMLElement): void {
@@ -116,19 +111,23 @@ function registerSectionAnimations(container: HTMLElement): void {
 
   const certCards = gsap.utils.toArray<HTMLElement>('.cert-interlace-card');
   certCards.forEach((card) => {
-    const fromX = card.dataset.side === 'left' ? -68 : 68;
-    gsap.from(card, {
-      x: fromX,
-      opacity: 0,
-      duration: 0.8,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity',
-      scrollTrigger: {
-        trigger: card,
-        start: 'top 86%',
-        once: true,
+    const fromX = card.dataset.side === 'left' ? -56 : 56;
+    gsap.fromTo(
+      card,
+      { x: fromX, opacity: 0 },
+      {
+        x: 0,
+        opacity: 1,
+        duration: 0.78,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: card,
+          start: 'top 92%',
+          toggleActions: 'play none play none',
+          invalidateOnRefresh: true,
+        },
       },
-    });
+    );
   });
 
   const timelineTrack = container.querySelector<HTMLElement>('[data-testid="journey-timeline-track"]');
@@ -210,28 +209,39 @@ function registerSectionAnimations(container: HTMLElement): void {
 
   const abyssEls = gsap.utils.toArray<HTMLElement>('.abyss-reveal');
   if (abyssEls.length > 0) {
-    gsap.from(abyssEls, {
-      y: 34,
-      opacity: 0,
-      duration: 0.8,
-      stagger: 0.14,
-      ease: 'power2.out',
-      clearProps: 'transform,opacity',
-      scrollTrigger: {
-        trigger: '#contact',
-        start: 'top 88%',
-        once: true,
+    gsap.fromTo(
+      abyssEls,
+      { y: 34, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.78,
+        stagger: 0.14,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: '#contact',
+          start: 'top 92%',
+          toggleActions: 'play none play none',
+          invalidateOnRefresh: true,
+        },
       },
-    });
+    );
   }
 }
 
-export function useOceanScroll() {
+export function useOceanScroll(onScrollReady?: () => void) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const locoRef = useRef<LocomotiveScroll | null>(null);
+  const onScrollReadyRef = useRef(onScrollReady);
   const prevScrollYRef = useRef(0);
   const lastFacingRef = useRef<1 | -1>(1);
-  const lastUiSyncRef = useRef(0);
+  const sectionAnchorsRef = useRef<number[]>([]);
+  const rawSectionTopsRef = useRef<number[]>([]);
+  const rafPendingRef = useRef<number | null>(null);
+  const latestScrollRef = useRef<{ scrollY: number; limitY: number }>({
+    scrollY: 0,
+    limitY: 1,
+  });
   const preloaderDoneRef = useRef(false);
   const heroRevealedRef = useRef(false);
 
@@ -242,47 +252,109 @@ export function useOceanScroll() {
     computeFishPose(0, 0, 1440, 900, 1),
   );
 
-  const updateOceanTelemetry = useCallback((scrollY: number, limitY: number, force = false) => {
-    const now = performance.now();
-    if (!force && now - lastUiSyncRef.current < 32) {
-      return;
-    }
-    lastUiSyncRef.current = now;
+  useEffect(() => {
+    onScrollReadyRef.current = onScrollReady;
+  }, [onScrollReady]);
 
-    const maxScroll = Math.max(limitY, 1);
-    const progress = scrollY / maxScroll;
-    const velocity = scrollY - prevScrollYRef.current;
-    prevScrollYRef.current = scrollY;
-
-    const nextDepth = computeDepthMetrics(progress);
-    const nextPose = computeFishPose(
-      progress,
-      velocity,
-      window.innerWidth,
-      window.innerHeight,
-      lastFacingRef.current,
+  const refreshSectionAnchors = useCallback((limitOverride?: number) => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const docLimit = Math.max(
+      limitOverride ?? document.documentElement.scrollHeight - window.innerHeight,
+      1,
     );
-    lastFacingRef.current = nextPose.facing;
-
-    setDepth((prev) =>
-      prev.depthMeters === nextDepth.depthMeters &&
-      prev.zone === nextDepth.zone &&
-      Math.abs(prev.progress - nextDepth.progress) < 0.002
-        ? prev
-        : nextDepth,
-    );
-    setFishPose(nextPose);
-
-    if (window.innerWidth < 768) {
-      const nextStop = resolveActiveDepthStop(progress);
-      setActiveSectionId((prev) => (prev === nextStop ? prev : nextStop));
-    }
+    const measured = measureSectionAnchors(container, docLimit);
+    sectionAnchorsRef.current = measured.anchors;
+    rawSectionTopsRef.current = measured.rawTops;
   }, []);
+
+  const commitOceanTelemetry = useCallback(
+    (scrollY: number, limitY: number) => {
+      const maxScroll = Math.max(limitY, 1);
+      if (sectionAnchorsRef.current.length !== DEPTH_GAUGE_STOPS.length) {
+        refreshSectionAnchors(maxScroll);
+      }
+
+      const progress = scrollY / maxScroll;
+      const velocity = scrollY - prevScrollYRef.current;
+      prevScrollYRef.current = scrollY;
+
+      const anchored = computeSectionAnchoredDepth(
+        scrollY,
+        progress,
+        sectionAnchorsRef.current,
+        DEPTH_GAUGE_STOPS,
+        window.innerHeight,
+        rawSectionTopsRef.current,
+      );
+
+      syncDepthGaugeDom(anchored.railProgress);
+
+      const nextPose = computeFishPose(
+        progress,
+        velocity,
+        window.innerWidth,
+        window.innerHeight,
+        lastFacingRef.current,
+      );
+      lastFacingRef.current = nextPose.facing;
+
+      setDepth((prev) =>
+        prev.depthMeters === anchored.depthMeters &&
+        prev.zone === anchored.zone &&
+        prev.isLightSurface === anchored.isLightSurface &&
+        Math.abs(prev.progress - anchored.progress) < 0.002
+          ? prev
+          : {
+              progress: anchored.progress,
+              depthMeters: anchored.depthMeters,
+              zone: anchored.zone,
+              zoneLabel: anchored.zoneLabel,
+              isLightSurface: anchored.isLightSurface,
+            },
+      );
+      setActiveSectionId((prev) =>
+        prev === anchored.activeSectionId ? prev : anchored.activeSectionId,
+      );
+      setFishPose(nextPose);
+    },
+    [refreshSectionAnchors],
+  );
+
+  const updateOceanTelemetry = useCallback(
+    (scrollY: number, limitY: number, force = false) => {
+      latestScrollRef.current = { scrollY, limitY };
+
+      if (force) {
+        if (rafPendingRef.current !== null) {
+          window.cancelAnimationFrame(rafPendingRef.current);
+          rafPendingRef.current = null;
+        }
+        commitOceanTelemetry(scrollY, limitY);
+        return;
+      }
+
+      if (rafPendingRef.current !== null) return;
+      rafPendingRef.current = window.requestAnimationFrame(() => {
+        rafPendingRef.current = null;
+        const { scrollY: latestY, limitY: latestLimit } = latestScrollRef.current;
+        commitOceanTelemetry(latestY, latestLimit);
+      });
+    },
+    [commitOceanTelemetry],
+  );
 
   const handleLayoutChange = useCallback(() => {
     locoRef.current?.resize();
     ScrollTrigger.refresh();
-  }, []);
+    const docLimit = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    refreshSectionAnchors(docLimit);
+    updateOceanTelemetry(
+      locoRef.current?.lenisInstance?.scroll ?? window.scrollY,
+      locoRef.current?.lenisInstance?.limit || docLimit,
+      true,
+    );
+  }, [refreshSectionAnchors, updateOceanTelemetry]);
 
   const handleModalOpenChange = useCallback((isOpen: boolean) => {
     if (isOpen) {
@@ -329,37 +401,59 @@ export function useOceanScroll() {
     document.documentElement.style.overflow = '';
     locoRef.current?.start();
     window.requestAnimationFrame(() => {
-      locoRef.current?.resize();
-      ScrollTrigger.refresh();
+      window.requestAnimationFrame(() => {
+        locoRef.current?.resize();
+        ScrollTrigger.refresh();
+        ScrollTrigger.update();
+        const docLimit = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+        const activeLimit = locoRef.current?.lenisInstance?.limit || docLimit;
+        refreshSectionAnchors(activeLimit);
+        updateOceanTelemetry(
+          locoRef.current?.lenisInstance?.scroll ?? window.scrollY,
+          activeLimit,
+          true,
+        );
+      });
     });
-  }, [handlePreloaderReveal]);
+  }, [handlePreloaderReveal, refreshSectionAnchors, updateOceanTelemetry]);
 
-  const handleNavigate = useCallback((targetSelector: string) => {
-    const targetEl = document.querySelector<HTMLElement>(targetSelector);
-    if (!targetEl) return;
+  const handleNavigate = useCallback(
+    (targetSelector: string) => {
+      const targetEl = document.querySelector<HTMLElement>(targetSelector);
+      if (!targetEl) return;
 
-    const loco = locoRef.current;
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const docLimit = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      refreshSectionAnchors(docLimit);
 
-    if (loco && !prefersReducedMotion) {
-      loco.start();
-      loco.scrollTo(targetEl, {
-        offset: 0,
-        duration: 0.85,
-      });
-    } else {
-      targetEl.scrollIntoView({
-        behavior: prefersReducedMotion ? 'auto' : 'smooth',
-        block: 'start',
-      });
-    }
-  }, []);
+      const loco = locoRef.current;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (loco && !prefersReducedMotion) {
+        loco.start();
+        loco.scrollTo(targetEl, {
+          offset: 0,
+          duration: 0.85,
+        });
+      } else {
+        targetEl.scrollIntoView({
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      }
+    },
+    [refreshSectionAnchors],
+  );
 
   useEffect(() => {
     const container = scrollContainerRef.current;
     if (!container) return;
 
     gsap.registerPlugin(ScrollTrigger);
+
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!preloaderDoneRef.current) {
@@ -388,6 +482,8 @@ export function useOceanScroll() {
         },
       });
       locoRef.current = locoScroll;
+      locoScroll.scrollTo(0, { immediate: true, force: true });
+      window.scrollTo(0, 0);
 
       if (!preloaderDoneRef.current) {
         locoScroll.stop();
@@ -395,41 +491,64 @@ export function useOceanScroll() {
       }
 
       const handleNativeScroll = () => {
+        ScrollTrigger.update();
         const docHeight = document.documentElement.scrollHeight - window.innerHeight;
         updateOceanTelemetry(window.scrollY, Math.max(docHeight, 1));
       };
       window.addEventListener('scroll', handleNativeScroll, { passive: true });
 
       const ctx = gsap.context(() => {
-        registerDepthGaugeTriggers(container, setActiveSectionId);
         if (prefersReducedMotion) return;
         registerSectionAnimations(container);
       }, container);
 
-      const initTimer = window.setTimeout(() => {
+      const syncAnchorsAndTelemetry = () => {
         locoScroll.resize();
-        ScrollTrigger.refresh();
+        if (preloaderDoneRef.current) {
+          ScrollTrigger.refresh();
+          ScrollTrigger.update();
+        }
         const docLimit = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+        const activeLimit = locoScroll.lenisInstance?.limit || docLimit;
+        refreshSectionAnchors(activeLimit);
         updateOceanTelemetry(
           locoScroll.lenisInstance?.scroll ?? window.scrollY,
-          locoScroll.lenisInstance?.limit || docLimit,
+          activeLimit,
           true,
         );
-      }, 150);
+      };
+
+      const initTimer = window.setTimeout(() => {
+        syncAnchorsAndTelemetry();
+        onScrollReadyRef.current?.();
+      }, 60);
+      window.addEventListener('load', syncAnchorsAndTelemetry);
 
       let resizeTimer = 0;
       const handleResize = () => {
         window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(() => {
-          locoScroll.resize();
-          ScrollTrigger.refresh();
-        }, 160);
+        resizeTimer = window.setTimeout(syncAnchorsAndTelemetry, 160);
       };
       window.addEventListener('resize', handleResize);
+
+      let lastContainerHeight = container.scrollHeight;
+      const containerResizeObserver = new ResizeObserver(() => {
+        const nextHeight = container.scrollHeight;
+        if (nextHeight === lastContainerHeight) return;
+        lastContainerHeight = nextHeight;
+        handleResize();
+      });
+      containerResizeObserver.observe(container);
 
       cleanup = () => {
         window.clearTimeout(initTimer);
         window.clearTimeout(resizeTimer);
+        if (rafPendingRef.current !== null) {
+          window.cancelAnimationFrame(rafPendingRef.current);
+          rafPendingRef.current = null;
+        }
+        containerResizeObserver.disconnect();
+        window.removeEventListener('load', syncAnchorsAndTelemetry);
         window.removeEventListener('resize', handleResize);
         window.removeEventListener('scroll', handleNativeScroll);
         ctx.revert();
@@ -445,7 +564,7 @@ export function useOceanScroll() {
       document.documentElement.style.overflow = '';
       cleanup?.();
     };
-  }, [updateOceanTelemetry]);
+  }, [refreshSectionAnchors, updateOceanTelemetry]);
 
   return {
     scrollContainerRef,

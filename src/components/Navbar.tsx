@@ -18,8 +18,14 @@ export function Navbar({
   onNavigate,
   onMobileMenuOpenChange,
 }: NavbarProps) {
-  const { mobileOpen, toggleMobileOpen, closeMobileOpen } =
-    useMobileNavMenu(onMobileMenuOpenChange);
+  const {
+    mobileOpen,
+    isRendered,
+    isVisible,
+    toggleMobileOpen,
+    closeMobileOpen,
+    closeAndNavigate,
+  } = useMobileNavMenu(onMobileMenuOpenChange);
 
   const isSunlitSurface = isLightSurface && theme === 'light';
 
@@ -28,11 +34,8 @@ export function Navbar({
     href: string,
   ) => {
     event.preventDefault();
-    if (mobileOpen) {
-      closeMobileOpen();
-      window.requestAnimationFrame(() => {
-        onNavigate(href);
-      });
+    if (mobileOpen || isRendered) {
+      closeAndNavigate(href, onNavigate);
       return;
     }
     onNavigate(href);
@@ -48,7 +51,7 @@ export function Navbar({
           href="#hero"
           aria-label={`${PORTFOLIO_PROFILE.name} — Back to 0m Surface`}
           onClick={(e) => handleNavigateClick(e, '#hero')}
-          className={`pointer-events-auto inline-flex items-center font-display text-base font-bold tracking-tight whitespace-nowrap transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400 sm:text-lg ${
+          className={`pointer-events-auto inline-flex items-center font-brand text-base font-bold tracking-[0.04em] whitespace-nowrap transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400 sm:text-lg ${
             isSunlitSurface
               ? 'text-[#07233b] [text-shadow:0_1px_12px_rgba(220,243,251,0.85)] hover:text-[#0b4768]'
               : 'text-[#f3fbff] [text-shadow:0_2px_14px_rgba(2,10,24,0.72)] hover:text-[#7ef2fc]'
@@ -67,13 +70,24 @@ export function Navbar({
             aria-expanded={mobileOpen}
             aria-controls="mobile-ocean-nav-overlay"
             onClick={toggleMobileOpen}
-            className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition-all duration-300 cursor-pointer md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
+            className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full border transition-all duration-300 active:scale-95 cursor-pointer min-[1360px]:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
               isSunlitSurface
                 ? 'border-[#0a3554]/20 bg-[#f0faff]/72 text-[#07233b] shadow-[0_4px_16px_rgba(7,35,59,0.12)] hover:bg-[#f0faff]/92'
                 : 'border-cyan-200/25 bg-[#061930]/68 text-[#eaf7ff] shadow-[0_4px_18px_rgba(2,10,24,0.4)] hover:bg-[#0a2542]/85'
             }`}
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <Menu
+              aria-hidden="true"
+              className={`absolute h-5 w-5 transition-all duration-300 ease-out ${
+                mobileOpen ? 'rotate-90 scale-75 opacity-0' : 'rotate-0 scale-100 opacity-100'
+              }`}
+            />
+            <X
+              aria-hidden="true"
+              className={`absolute h-5 w-5 transition-all duration-300 ease-out ${
+                mobileOpen ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-75 opacity-0'
+              }`}
+            />
           </button>
         </div>
       </header>
@@ -85,8 +99,9 @@ export function Navbar({
         onNavigateClick={handleNavigateClick}
       />
 
-      {mobileOpen && (
+      {isRendered && (
         <MobileNavOverlay
+          isVisible={isVisible}
           theme={theme}
           depthMeters={depthMeters}
           activeSectionId={activeSectionId}

@@ -68,15 +68,17 @@ export function CertificateArtwork({ certificate, detailed = false }: Certificat
         <span className="text-[11px] font-medium tracking-wide text-[#a7dff0]">
           {certificate.issuer}
         </span>
-        <span className="font-mono text-[11px] text-[#b8d8e8]/80 tabular-nums">
-          {certificate.credentialId}
-        </span>
+        {certificate.credentialId && (
+          <span className="font-mono text-[11px] text-[#b8d8e8]/80 tabular-nums">
+            {certificate.credentialId}
+          </span>
+        )}
       </div>
 
       <div className="relative z-10 my-auto py-4">
         <p className="text-[11px] font-medium text-[#8fd4ea]">Certificate of Distinction</p>
         <h4
-          className={`mt-1.5 font-display font-bold leading-snug text-white ${
+          className={`mt-1.5 font-sans font-bold leading-snug text-white ${
             detailed ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'
           }`}
         >
@@ -94,7 +96,7 @@ export function CertificateArtwork({ certificate, detailed = false }: Certificat
           <p className="text-[11px] text-[#9ecce0]">Issued {certificate.date}</p>
           {detailed && (
             <p className="mt-1 font-mono text-[10px] text-[#8ab7cd]">
-              Verified Credential · Replace with [Certificate Image]
+              Verified Credential
             </p>
           )}
         </div>

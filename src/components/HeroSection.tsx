@@ -5,7 +5,7 @@ import { PORTFOLIO_PROFILE } from '@/data/portfolioData';
 import type { HeroSectionProps } from '@/types/GlobalTypes';
 import { HeroHorizonCanvas } from './HeroHorizonCanvas';
 
-export function HeroSection({ theme, onNavigate }: HeroSectionProps) {
+export function HeroSection({ theme, onNavigate, onSceneReady }: HeroSectionProps) {
   const isDark = theme === 'dark';
 
   return (
@@ -13,7 +13,7 @@ export function HeroSection({ theme, onNavigate }: HeroSectionProps) {
       id="hero"
       className="relative z-20 flex min-h-screen flex-col justify-between overflow-hidden pt-36 pb-28 sm:pt-32 sm:pb-32 lg:pt-32 lg:pb-36"
     >
-      <HeroHorizonCanvas theme={theme} />
+      <HeroHorizonCanvas theme={theme} onReady={onSceneReady} />
 
       <div className="relative z-10 mx-auto my-auto w-full max-w-[1240px] px-6 py-8 lg:py-10">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
@@ -27,7 +27,7 @@ export function HeroSection({ theme, onNavigate }: HeroSectionProps) {
             </p>
 
             <h1
-              className={`hero-animate mt-4 font-display text-[clamp(2.75rem,5.4vw,4.65rem)] font-bold leading-[1.03] tracking-tight transition-colors duration-500 ${
+              className={`hero-animate mt-2.5 font-display text-[clamp(2.6rem,5.1vw,4.45rem)] font-bold leading-[1.12] tracking-[0.02em] transition-colors duration-500 ${
                 isDark ? 'text-[#f3fbff]' : 'text-[#07233b]'
               }`}
             >
@@ -35,7 +35,7 @@ export function HeroSection({ theme, onNavigate }: HeroSectionProps) {
             </h1>
 
             <p
-              className={`hero-animate mt-4 font-display text-xl font-medium transition-colors duration-500 sm:text-2xl ${
+              className={`hero-animate mt-1.5 font-sans text-xl font-medium tracking-tight transition-colors duration-500 sm:text-2xl ${
                 isDark ? 'text-[#9ee4f7]' : 'text-[#0d4d6b]'
               }`}
             >
@@ -43,14 +43,14 @@ export function HeroSection({ theme, onNavigate }: HeroSectionProps) {
             </p>
 
             <p
-              className={`hero-animate mt-6 max-w-xl text-base leading-relaxed transition-colors duration-500 sm:text-[17px] ${
+              className={`hero-animate mt-3.5 max-w-xl text-base leading-relaxed transition-colors duration-500 sm:text-[17px] ${
                 isDark ? 'text-[#bdd9ec]' : 'text-[#143d58]'
               }`}
             >
               {PORTFOLIO_PROFILE.heroIntro}
             </p>
 
-            <div className="hero-animate mt-9 flex flex-wrap items-center gap-4">
+            <div className="hero-animate mt-7 flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={() => onNavigate('#tech-stack')}
@@ -74,7 +74,7 @@ export function HeroSection({ theme, onNavigate }: HeroSectionProps) {
                 }`}
               >
                 <Compass className="h-4 w-4" aria-hidden="true" />
-                <span>Selected Works</span>
+                <span>View Gallery</span>
               </button>
             </div>
           </div>

@@ -101,14 +101,14 @@ export function GallerySection({ onLayoutChange, onModalOpenChange }: GallerySec
       <div className="mx-auto max-w-[1240px] px-6">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <p className="font-mono text-xs tracking-wide text-[#6ccae8] tabular-nums">
-              Deep Midnight · 2,800m
-            </p>
-            <h2 className="mt-3 font-display text-[clamp(1.95rem,3.4vw,3rem)] font-bold tracking-tight text-[#f0f9ff]">
+            <h2 className="font-display text-[clamp(1.85rem,3.2vw,2.85rem)] font-bold leading-[1.15] tracking-[0.02em] text-[#f0f9ff]">
               Selected Gallery
             </h2>
+            <p className="mt-2 font-mono text-xs tracking-wide text-[#6ccae8]/85 tabular-nums">
+              3,000m · Deep Midnight
+            </p>
             <p className="mt-4 text-base leading-relaxed text-[#a2c2da]">
-              A curated collection of albums from educational trips and learning journals.
+              Photos and notes from educational trips and learning journals.
             </p>
           </div>
 
@@ -183,7 +183,7 @@ export function GallerySection({ onLayoutChange, onModalOpenChange }: GallerySec
 
                   <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 p-5">
                     <div className="min-w-0">
-                      <h3 className="font-display text-lg font-semibold leading-snug text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] line-clamp-2 sm:text-xl">
+                      <h3 className="font-sans text-lg font-semibold leading-snug text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] line-clamp-2 sm:text-xl">
                         {album.name}
                       </h3>
                       <p className="mt-1 text-xs font-medium tracking-wide text-[#7ce8f8]">
@@ -237,7 +237,7 @@ export function GallerySection({ onLayoutChange, onModalOpenChange }: GallerySec
                   </p>
                   <h3
                     id="gallery-modal-title"
-                    className="mt-1 font-display text-lg font-bold text-white sm:text-xl"
+                    className="mt-1 font-sans text-lg font-bold text-white sm:text-xl"
                   >
                     {selectedAlbum.name}
                   </h3>
@@ -257,7 +257,7 @@ export function GallerySection({ onLayoutChange, onModalOpenChange }: GallerySec
                 <div className="relative flex h-[46vh] min-h-[260px] max-h-[520px] w-full items-center justify-center px-14 sm:px-16">
                   {failedImages[activePhoto.imageUrl] ? (
                     <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
-                      <span className="font-display text-base font-semibold text-white">
+                      <span className="font-sans text-base font-semibold text-white">
                         {activePhoto.imageAlt}
                       </span>
                       <span className="mt-1 text-xs text-[#87b8d4]">Image unavailable</span>

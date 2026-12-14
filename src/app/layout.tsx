@@ -1,17 +1,24 @@
 import type { Metadata } from 'next';
 import {
-  Bricolage_Grotesque,
-  JetBrains_Mono,
+  Cinzel,
+  Cinzel_Decorative,
+  IBM_Plex_Mono,
   Plus_Jakarta_Sans,
 } from 'next/font/google';
 import 'locomotive-scroll/locomotive-scroll.css';
 import { THEME_STORAGE_KEY } from '@/constants/navigation';
 import './globals.css';
 
-const bricolageGrotesque = Bricolage_Grotesque({
-  variable: '--font-bricolage-grotesque',
+const cinzel = Cinzel({
+  variable: '--font-cinzel',
   subsets: ['latin'],
   weight: ['500', '600', '700'],
+});
+
+const cinzelDecorative = Cinzel_Decorative({
+  variable: '--font-cinzel-decorative',
+  subsets: ['latin'],
+  weight: ['400', '700', '900'],
 });
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -20,21 +27,25 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   weight: ['400', '500', '600', '700'],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: '--font-jetbrains-mono',
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: '--font-ibm-plex-mono',
   subsets: ['latin'],
-  weight: ['400', '500'],
+  weight: ['400', '500', '600'],
 });
 
 const SITE_TITLE = 'Angelo F. E | Personal Portfolio';
 const SITE_DESCRIPTION =
-  'My personal portfolio showcasing my projects, skills, and experiences in web development and design. Explore my work and learn more about me.';
+  'Personal portfolio of Angelo Econ, a full-stack web developer from Davao. Tech stack, certifications, industry visits, and contact.';
 
 const THEME_INIT_SCRIPT = `
   try {
     if (window.localStorage.getItem('${THEME_STORAGE_KEY}') === 'dark') {
       document.documentElement.classList.add('dark');
     }
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
   } catch {}
 `;
 
@@ -56,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${bricolageGrotesque.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+      className={`${cinzel.variable} ${cinzelDecorative.variable} ${plusJakartaSans.variable} ${ibmPlexMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

@@ -12,6 +12,11 @@ export interface DepthMetrics {
   isLightSurface: boolean;
 }
 
+export interface SectionAnchoredDepth extends DepthMetrics {
+  railProgress: number;
+  activeSectionId: string;
+}
+
 export interface FishPose {
   x: number;
   y: number;
@@ -122,7 +127,7 @@ export interface CertificateItem {
   title: string;
   issuer: string;
   date: string;
-  credentialId: string;
+  credentialId?: string;
   summary: string;
   accentHex: string;
   imageUrl?: string;
@@ -274,6 +279,7 @@ export interface DepthGaugeRailProps {
 }
 
 export interface MobileNavOverlayProps {
+  isVisible: boolean;
   theme: ThemeMode;
   depthMeters: number;
   activeSectionId: string;
@@ -293,10 +299,12 @@ export interface ThemePillToggleProps {
 export interface HeroSectionProps {
   theme: ThemeMode;
   onNavigate: (targetSelector: string) => void;
+  onSceneReady?: () => void;
 }
 
 export interface HeroHorizonCanvasProps {
   theme: ThemeMode;
+  onReady?: () => void;
 }
 
 export interface TechIconProps {
@@ -311,6 +319,8 @@ export interface TechBubbleBurstCanvasProps {
 }
 
 export interface OceanPreloaderProps {
+  progress: number;
+  isReady: boolean;
   onRevealStart?: () => void;
   onComplete: () => void;
 }

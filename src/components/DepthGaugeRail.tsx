@@ -27,7 +27,7 @@ export function DepthGaugeRail({
       data-rail-tone={isSunlitSurface ? 'light-surface' : 'deep-ocean'}
       onMouseEnter={() => setIsRailHovered(true)}
       onMouseLeave={() => setIsRailHovered(false)}
-      className="fixed left-6 top-1/2 z-[5000] hidden -translate-y-1/2 select-none flex-col items-start md:flex"
+      className="fixed left-4 top-1/2 z-[5000] hidden -translate-y-1/2 select-none flex-col items-start min-[1360px]:flex min-[1440px]:left-6"
     >
       <div
         data-testid="depth-gauge-readout"

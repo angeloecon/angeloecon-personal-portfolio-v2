@@ -7,26 +7,46 @@ import type { OceanPreloaderProps } from '@/types/GlobalTypes';
 import { computePreloaderWaveOffset } from '@/utils/oceanEffects';
 import { TechBubbleBurstCanvas } from './TechBubbleBurstCanvas';
 
-export function OceanPreloader({ onRevealStart, onComplete }: OceanPreloaderProps) {
+export function OceanPreloader({
+  progress,
+  isReady,
+  onRevealStart,
+  onComplete,
+}: OceanPreloaderProps) {
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const waterLayerRef = useRef<HTMLDivElement | null>(null);
   const percentTextRef = useRef<HTMLSpanElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
+  const targetProgressRef = useRef(progress);
+  const isReadyRef = useRef(isReady);
+  const displayedProgressRef = useRef(0);
+  const exitStartedRef = useRef(false);
   const revealedRef = useRef(false);
   const completedRef = useRef(false);
+
+  useEffect(() => {
+    targetProgressRef.current = progress;
+  }, [progress]);
+
+  useEffect(() => {
+    isReadyRef.current = isReady;
+  }, [isReady]);
 
   useEffect(() => {
     const overlay = overlayRef.current;
     if (!overlay) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const progressState = { value: 0 };
+    let rafId = 0;
+    let exitTimeline: gsap.core.Timeline | null = null;
+    let lastTime = performance.now();
 
     const applyProgress = (rawValue: number) => {
-      const rounded = Math.round(rawValue);
-      const waterOffset = computePreloaderWaveOffset(rawValue);
+      const clamped = Math.max(0, Math.min(100, rawValue));
+      const rounded = Math.round(clamped);
+      const waterOffset = computePreloaderWaveOffset(clamped);
 
       if (waterLayerRef.current) {
         waterLayerRef.current.style.transform = `translate3d(0, ${waterOffset}%, 0)`;
@@ -35,7 +55,7 @@ export function OceanPreloader({ onRevealStart, onComplete }: OceanPreloaderProp
         percentTextRef.current.textContent = String(rounded);
       }
       if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleX(${(rawValue / 100).toFixed(4)})`;
+        progressBarRef.current.style.transform = `scaleX(${(clamped / 100).toFixed(4)})`;
       }
       overlay.dataset.progress = String(rounded);
       overlay.setAttribute('aria-label', `Loading portfolio: ${rounded}%`);
@@ -53,33 +73,30 @@ export function OceanPreloader({ onRevealStart, onComplete }: OceanPreloaderProp
       onComplete();
     };
 
-    const tl = gsap.timeline();
+    const startExitSequence = () => {
+      if (exitStartedRef.current) return;
+      exitStartedRef.current = true;
+      applyProgress(100);
 
-    if (prefersReducedMotion) {
-      tl.to(overlay, {
-        opacity: 0,
-        duration: 0.3,
-        delay: 0.15,
-        ease: 'power2.out',
-        onStart: () => {
-          applyProgress(100);
-          triggerReveal();
-        },
-        onComplete: finish,
-      });
-    } else {
-      tl.to(progressState, {
-        value: 100,
-        duration: 1.3,
-        ease: 'power2.inOut',
-        onUpdate: () => applyProgress(progressState.value),
-      });
+      const tl = gsap.timeline();
+      exitTimeline = tl;
+
+      if (prefersReducedMotion) {
+        tl.to(overlay, {
+          opacity: 0,
+          duration: 0.25,
+          ease: 'power2.out',
+          onStart: triggerReveal,
+          onComplete: finish,
+        });
+        return;
+      }
 
       if (contentRef.current) {
         tl.to(
           contentRef.current,
-          { y: -22, opacity: 0, duration: 0.28, ease: 'power2.in' },
-          '+=0.06',
+          { y: -22, opacity: 0, duration: 0.24, ease: 'power2.in' },
+          '+=0.04',
         );
       }
 
@@ -87,17 +104,55 @@ export function OceanPreloader({ onRevealStart, onComplete }: OceanPreloaderProp
         overlay,
         {
           yPercent: -108,
-          duration: 0.56,
+          duration: 0.52,
           ease: 'power4.inOut',
           onStart: triggerReveal,
           onComplete: finish,
         },
-        '-=0.14',
+        '-=0.12',
       );
-    }
+    };
+
+    const step = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const target = isReadyRef.current ? 100 : targetProgressRef.current;
+
+      if (prefersReducedMotion) {
+        displayedProgressRef.current = target;
+        applyProgress(target);
+        if (isReadyRef.current) {
+          startExitSequence();
+          return;
+        }
+        rafId = window.requestAnimationFrame(step);
+        return;
+      }
+
+      const current = displayedProgressRef.current;
+      const diff = target - current;
+
+      if (diff > 0) {
+        const smoothing = 1 - Math.exp(-dt * 9.5);
+        const next = diff < 0.35 ? target : current + Math.max(diff * smoothing, dt * 42);
+        displayedProgressRef.current = Math.min(target, next);
+        applyProgress(displayedProgressRef.current);
+      }
+
+      if (isReadyRef.current && displayedProgressRef.current >= 99.8) {
+        startExitSequence();
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
 
     return () => {
-      tl.kill();
+      window.cancelAnimationFrame(rafId);
+      exitTimeline?.kill();
     };
   }, [onRevealStart, onComplete]);
 
@@ -159,7 +214,7 @@ export function OceanPreloader({ onRevealStart, onComplete }: OceanPreloaderProp
           Surfacing
         </p>
 
-        <h1 className="mt-3 font-display text-[clamp(2rem,4.5vw,3.35rem)] font-bold tracking-tight text-white">
+        <h1 className="mt-3 font-display text-[clamp(1.9rem,4.3vw,3.2rem)] font-bold leading-[1.12] tracking-[0.02em] text-white">
           {PORTFOLIO_PROFILE.name}
         </h1>
 
