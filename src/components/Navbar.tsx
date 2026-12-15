@@ -12,7 +12,6 @@ import { ThemePillToggle } from './ThemePillToggle';
 export function Navbar({
   isLightSurface,
   theme,
-  depthMeters,
   activeSectionId,
   onToggleTheme,
   onNavigate,
@@ -94,7 +93,6 @@ export function Navbar({
 
       <DepthGaugeRail
         isSunlitSurface={isSunlitSurface}
-        depthMeters={depthMeters}
         activeSectionId={activeSectionId}
         onNavigateClick={handleNavigateClick}
       />
@@ -103,7 +101,6 @@ export function Navbar({
         <MobileNavOverlay
           isVisible={isVisible}
           theme={theme}
-          depthMeters={depthMeters}
           activeSectionId={activeSectionId}
           onToggleTheme={onToggleTheme}
           onClose={closeMobileOpen}

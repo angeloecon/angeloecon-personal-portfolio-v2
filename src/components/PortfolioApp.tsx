@@ -25,9 +25,8 @@ export function PortfolioApp() {
   } = usePortfolioReadiness();
   const {
     scrollContainerRef,
-    depth,
+    oceanZone,
     activeSectionId,
-    fishPose,
     isPreloaderDone,
     handleLayoutChange,
     handleModalOpenChange,
@@ -38,22 +37,21 @@ export function PortfolioApp() {
 
   return (
     <div
-      data-ocean-zone={depth.zone}
-      data-depth-meters={depth.depthMeters}
+      data-ocean-zone={oceanZone.zone}
+      data-depth-meters="0"
       data-theme={theme}
       className="relative min-h-screen"
     >
       <Navbar
-        isLightSurface={depth.isLightSurface}
+        isLightSurface={oceanZone.isLightSurface}
         theme={theme}
-        depthMeters={depth.depthMeters}
         activeSectionId={activeSectionId}
         onToggleTheme={toggleTheme}
         onNavigate={handleNavigate}
         onMobileMenuOpenChange={handleModalOpenChange}
       />
 
-      <OceanFishCompanion pose={fishPose} depthMeters={depth.depthMeters} />
+      <OceanFishCompanion />
 
       {!isPreloaderDone && (
         <OceanPreloader
@@ -65,8 +63,7 @@ export function PortfolioApp() {
       )}
 
       <DepthCursorOverlay
-        scrollProgress={depth.progress}
-        isLightSurface={depth.isLightSurface}
+        isLightSurface={oceanZone.isLightSurface}
         theme={theme}
       />
 

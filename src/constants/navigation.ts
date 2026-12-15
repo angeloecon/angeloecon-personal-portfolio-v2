@@ -20,6 +20,13 @@ export const DEPTH_RAIL_CONFIG = {
   minorTicksPerSegment: 3,
 } as const;
 
+export const LENIS_SCROLL_CONFIG = {
+  lerp: 0.075,
+  wheelMultiplier: 1.0,
+  touchMultiplier: 1.0,
+  navigateDurationSec: 1.05,
+} as const;
+
 export const DEPTH_GAUGE_STOPS: readonly DepthGaugeStop[] = [
   { id: 'hero', href: '#hero', depthMeters: 0, depthLabel: '0m', shortDepthLabel: '0m', label: 'Surface' },
   { id: 'tech-stack', href: '#tech-stack', depthMeters: 200, depthLabel: '200m', shortDepthLabel: '200m', label: 'Tech Stack' },

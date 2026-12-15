@@ -3,14 +3,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import type LocomotiveScroll from 'locomotive-scroll';
-import { DEPTH_GAUGE_STOPS, DEPTH_RAIL_CONFIG } from '@/constants/navigation';
-import type { DepthMetrics, FishPose } from '@/types/GlobalTypes';
+import Lenis from 'lenis';
+import { DEPTH_GAUGE_STOPS, LENIS_SCROLL_CONFIG } from '@/constants/navigation';
+import type { OceanZoneState } from '@/types/GlobalTypes';
 import {
   computeDepthMetrics,
   computeFishPose,
   computeSectionAnchoredDepth,
 } from '@/utils/oceanDepth';
+import {
+  createScrollDomCache,
+  syncCursorDepthDom,
+  syncDepthGaugeDom,
+  syncFishCompanionDom,
+} from '@/utils/oceanScrollDom';
 
 function measureSectionAnchors(
   container: HTMLElement,
@@ -46,21 +52,6 @@ function measureSectionAnchors(
   });
 
   return { anchors, rawTops };
-}
-
-function syncDepthGaugeDom(railProgress: number): void {
-  const depthTrackEl = document.querySelector<HTMLElement>('[data-testid="depth-gauge-track"]');
-  const depthMarkerEl = document.querySelector<HTMLElement>('[data-testid="depth-gauge-marker"]');
-  const depthFillEl = document.querySelector<HTMLElement>('[data-testid="depth-gauge-fill"]');
-
-  if (depthTrackEl && depthMarkerEl) {
-    const trackHeight = depthTrackEl.offsetHeight || DEPTH_RAIL_CONFIG.heightPx;
-    depthMarkerEl.style.transform = `translate3d(0, ${(railProgress * trackHeight).toFixed(2)}px, 0)`;
-  }
-
-  if (depthFillEl) {
-    depthFillEl.style.transform = `scaleY(${railProgress.toFixed(4)})`;
-  }
 }
 
 function registerSectionAnimations(container: HTMLElement): void {
@@ -231,26 +222,32 @@ function registerSectionAnimations(container: HTMLElement): void {
 
 export function useOceanScroll(onScrollReady?: () => void) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const locoRef = useRef<LocomotiveScroll | null>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+  const domCacheRef = useRef(createScrollDomCache());
   const onScrollReadyRef = useRef(onScrollReady);
   const prevScrollYRef = useRef(0);
   const lastFacingRef = useRef<1 | -1>(1);
+  const smoothedTiltRef = useRef(0);
   const sectionAnchorsRef = useRef<number[]>([]);
   const rawSectionTopsRef = useRef<number[]>([]);
-  const rafPendingRef = useRef<number | null>(null);
-  const latestScrollRef = useRef<{ scrollY: number; limitY: number }>({
-    scrollY: 0,
-    limitY: 1,
+  const latestTelemetryRef = useRef({
+    railProgress: 0,
+    depthMeters: 0,
+    progress: 0,
   });
   const preloaderDoneRef = useRef(false);
   const heroRevealedRef = useRef(false);
 
-  const [depth, setDepth] = useState<DepthMetrics>(() => computeDepthMetrics(0));
+  const [oceanZone, setOceanZone] = useState<OceanZoneState>(() => {
+    const initial = computeDepthMetrics(0);
+    return {
+      zone: initial.zone,
+      zoneLabel: initial.zoneLabel,
+      isLightSurface: initial.isLightSurface,
+    };
+  });
   const [activeSectionId, setActiveSectionId] = useState<string>('hero');
   const [isPreloaderDone, setIsPreloaderDone] = useState(false);
-  const [fishPose, setFishPose] = useState<FishPose>(() =>
-    computeFishPose(0, 0, 1440, 900, 1),
-  );
 
   useEffect(() => {
     onScrollReadyRef.current = onScrollReady;
@@ -288,26 +285,38 @@ export function useOceanScroll(onScrollReady?: () => void) {
         rawSectionTopsRef.current,
       );
 
-      syncDepthGaugeDom(anchored.railProgress);
+      latestTelemetryRef.current = {
+        railProgress: anchored.railProgress,
+        depthMeters: anchored.depthMeters,
+        progress: anchored.progress,
+      };
 
-      const nextPose = computeFishPose(
+      const rawPose = computeFishPose(
         progress,
         velocity,
         window.innerWidth,
         window.innerHeight,
         lastFacingRef.current,
       );
-      lastFacingRef.current = nextPose.facing;
+      lastFacingRef.current = rawPose.facing;
+      smoothedTiltRef.current += (rawPose.tiltDeg - smoothedTiltRef.current) * 0.28;
 
-      setDepth((prev) =>
-        prev.depthMeters === anchored.depthMeters &&
-        prev.zone === anchored.zone &&
-        prev.isLightSurface === anchored.isLightSurface &&
-        Math.abs(prev.progress - anchored.progress) < 0.002
+      const domCache = domCacheRef.current;
+      syncDepthGaugeDom(domCache, anchored.railProgress, anchored.depthMeters);
+      syncFishCompanionDom(
+        domCache,
+        {
+          ...rawPose,
+          tiltDeg: Number(smoothedTiltRef.current.toFixed(1)),
+        },
+        anchored.depthMeters,
+      );
+      syncCursorDepthDom(domCache, anchored.progress);
+
+      setOceanZone((prev) =>
+        prev.zone === anchored.zone && prev.isLightSurface === anchored.isLightSurface
           ? prev
           : {
-              progress: anchored.progress,
-              depthMeters: anchored.depthMeters,
               zone: anchored.zone,
               zoneLabel: anchored.zoneLabel,
               isLightSurface: anchored.isLightSurface,
@@ -316,53 +325,31 @@ export function useOceanScroll(onScrollReady?: () => void) {
       setActiveSectionId((prev) =>
         prev === anchored.activeSectionId ? prev : anchored.activeSectionId,
       );
-      setFishPose(nextPose);
     },
     [refreshSectionAnchors],
   );
 
-  const updateOceanTelemetry = useCallback(
-    (scrollY: number, limitY: number, force = false) => {
-      latestScrollRef.current = { scrollY, limitY };
-
-      if (force) {
-        if (rafPendingRef.current !== null) {
-          window.cancelAnimationFrame(rafPendingRef.current);
-          rafPendingRef.current = null;
-        }
-        commitOceanTelemetry(scrollY, limitY);
-        return;
-      }
-
-      if (rafPendingRef.current !== null) return;
-      rafPendingRef.current = window.requestAnimationFrame(() => {
-        rafPendingRef.current = null;
-        const { scrollY: latestY, limitY: latestLimit } = latestScrollRef.current;
-        commitOceanTelemetry(latestY, latestLimit);
-      });
-    },
-    [commitOceanTelemetry],
-  );
-
   const handleLayoutChange = useCallback(() => {
-    locoRef.current?.resize();
+    lenisRef.current?.resize();
     ScrollTrigger.refresh();
+    ScrollTrigger.update();
     const docLimit = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-    refreshSectionAnchors(docLimit);
-    updateOceanTelemetry(
-      locoRef.current?.lenisInstance?.scroll ?? window.scrollY,
-      locoRef.current?.lenisInstance?.limit || docLimit,
-      true,
-    );
-  }, [refreshSectionAnchors, updateOceanTelemetry]);
+    const activeLimit = lenisRef.current?.limit || docLimit;
+    refreshSectionAnchors(activeLimit);
+    commitOceanTelemetry(lenisRef.current?.scroll ?? window.scrollY, activeLimit);
+  }, [commitOceanTelemetry, refreshSectionAnchors]);
 
   const handleModalOpenChange = useCallback((isOpen: boolean) => {
     if (isOpen) {
-      locoRef.current?.stop();
+      lenisRef.current?.stop();
       document.documentElement.style.overflow = 'hidden';
+      window.requestAnimationFrame(() => {
+        const { railProgress, depthMeters } = latestTelemetryRef.current;
+        syncDepthGaugeDom(domCacheRef.current, railProgress, depthMeters);
+      });
     } else if (preloaderDoneRef.current) {
-      locoRef.current?.start();
       document.documentElement.style.overflow = '';
+      lenisRef.current?.start();
     }
   }, []);
 
@@ -399,23 +386,19 @@ export function useOceanScroll(onScrollReady?: () => void) {
     handlePreloaderReveal();
     setIsPreloaderDone(true);
     document.documentElement.style.overflow = '';
-    locoRef.current?.start();
+    lenisRef.current?.start();
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
-        locoRef.current?.resize();
+        lenisRef.current?.resize();
         ScrollTrigger.refresh();
         ScrollTrigger.update();
         const docLimit = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-        const activeLimit = locoRef.current?.lenisInstance?.limit || docLimit;
+        const activeLimit = lenisRef.current?.limit || docLimit;
         refreshSectionAnchors(activeLimit);
-        updateOceanTelemetry(
-          locoRef.current?.lenisInstance?.scroll ?? window.scrollY,
-          activeLimit,
-          true,
-        );
+        commitOceanTelemetry(lenisRef.current?.scroll ?? window.scrollY, activeLimit);
       });
     });
-  }, [handlePreloaderReveal, refreshSectionAnchors, updateOceanTelemetry]);
+  }, [commitOceanTelemetry, handlePreloaderReveal, refreshSectionAnchors]);
 
   const handleNavigate = useCallback(
     (targetSelector: string) => {
@@ -423,16 +406,16 @@ export function useOceanScroll(onScrollReady?: () => void) {
       if (!targetEl) return;
 
       const docLimit = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-      refreshSectionAnchors(docLimit);
+      refreshSectionAnchors(lenisRef.current?.limit || docLimit);
 
-      const loco = locoRef.current;
+      const lenis = lenisRef.current;
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      if (loco && !prefersReducedMotion) {
-        loco.start();
-        loco.scrollTo(targetEl, {
+      if (lenis && !prefersReducedMotion) {
+        lenis.start();
+        lenis.scrollTo(targetEl, {
           offset: 0,
-          duration: 0.85,
+          duration: LENIS_SCROLL_CONFIG.navigateDurationSec,
         });
       } else {
         targetEl.scrollIntoView({
@@ -463,114 +446,128 @@ export function useOceanScroll(onScrollReady?: () => void) {
       }
     }
 
-    let isDisposed = false;
-    let cleanup: (() => void) | undefined;
+    let lenis: Lenis | null = null;
+    let onGsapTick: ((time: number) => void) | null = null;
+    let onLenisScroll: ((instance: Lenis) => void) | null = null;
+    let reducedMotionRaf: number | null = null;
+    let handleReducedMotionScroll: (() => void) | null = null;
 
-    const initScroll = async () => {
-      const { default: LocomotiveScrollCtor } = await import('locomotive-scroll');
-      if (isDisposed) return;
-
-      const locoScroll = new LocomotiveScrollCtor({
-        lenisOptions: {
-          lerp: 0.14,
-          wheelMultiplier: 1.2,
-          smoothWheel: !prefersReducedMotion,
-        },
-        scrollCallback: ({ scroll, limit }) => {
-          ScrollTrigger.update();
-          updateOceanTelemetry(scroll, limit);
-        },
+    if (!prefersReducedMotion) {
+      lenis = new Lenis({
+        autoRaf: false,
+        lerp: LENIS_SCROLL_CONFIG.lerp,
+        smoothWheel: true,
+        syncTouch: false,
+        wheelMultiplier: LENIS_SCROLL_CONFIG.wheelMultiplier,
+        touchMultiplier: LENIS_SCROLL_CONFIG.touchMultiplier,
+        anchors: false,
       });
-      locoRef.current = locoScroll;
-      locoScroll.scrollTo(0, { immediate: true, force: true });
+      lenisRef.current = lenis;
+
+      lenis.scrollTo(0, { immediate: true, force: true });
       window.scrollTo(0, 0);
 
       if (!preloaderDoneRef.current) {
-        locoScroll.stop();
+        lenis.stop();
         document.documentElement.style.overflow = 'hidden';
       }
 
-      const handleNativeScroll = () => {
+      onLenisScroll = (instance: Lenis) => {
         ScrollTrigger.update();
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        updateOceanTelemetry(window.scrollY, Math.max(docHeight, 1));
+        commitOceanTelemetry(instance.scroll, Math.max(instance.limit, 1));
       };
-      window.addEventListener('scroll', handleNativeScroll, { passive: true });
+      lenis.on('scroll', onLenisScroll);
 
-      const ctx = gsap.context(() => {
-        if (prefersReducedMotion) return;
-        registerSectionAnimations(container);
-      }, container);
-
-      const syncAnchorsAndTelemetry = () => {
-        locoScroll.resize();
-        if (preloaderDoneRef.current) {
-          ScrollTrigger.refresh();
+      onGsapTick = (time: number) => {
+        lenis?.raf(time * 1000);
+      };
+      gsap.ticker.add(onGsapTick);
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      handleReducedMotionScroll = () => {
+        if (reducedMotionRaf !== null) return;
+        reducedMotionRaf = window.requestAnimationFrame(() => {
+          reducedMotionRaf = null;
           ScrollTrigger.update();
-        }
-        const docLimit = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-        const activeLimit = locoScroll.lenisInstance?.limit || docLimit;
-        refreshSectionAnchors(activeLimit);
-        updateOceanTelemetry(
-          locoScroll.lenisInstance?.scroll ?? window.scrollY,
-          activeLimit,
-          true,
-        );
+          const docLimit = Math.max(
+            document.documentElement.scrollHeight - window.innerHeight,
+            1,
+          );
+          commitOceanTelemetry(window.scrollY, docLimit);
+        });
       };
+      window.addEventListener('scroll', handleReducedMotionScroll, { passive: true });
+    }
 
-      const initTimer = window.setTimeout(() => {
-        syncAnchorsAndTelemetry();
-        onScrollReadyRef.current?.();
-      }, 60);
-      window.addEventListener('load', syncAnchorsAndTelemetry);
+    const ctx = gsap.context(() => {
+      if (prefersReducedMotion) return;
+      registerSectionAnimations(container);
+    }, container);
 
-      let resizeTimer = 0;
-      const handleResize = () => {
-        window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(syncAnchorsAndTelemetry, 160);
-      };
-      window.addEventListener('resize', handleResize);
-
-      let lastContainerHeight = container.scrollHeight;
-      const containerResizeObserver = new ResizeObserver(() => {
-        const nextHeight = container.scrollHeight;
-        if (nextHeight === lastContainerHeight) return;
-        lastContainerHeight = nextHeight;
-        handleResize();
-      });
-      containerResizeObserver.observe(container);
-
-      cleanup = () => {
-        window.clearTimeout(initTimer);
-        window.clearTimeout(resizeTimer);
-        if (rafPendingRef.current !== null) {
-          window.cancelAnimationFrame(rafPendingRef.current);
-          rafPendingRef.current = null;
-        }
-        containerResizeObserver.disconnect();
-        window.removeEventListener('load', syncAnchorsAndTelemetry);
-        window.removeEventListener('resize', handleResize);
-        window.removeEventListener('scroll', handleNativeScroll);
-        ctx.revert();
-        locoScroll.destroy();
-        locoRef.current = null;
-      };
+    const syncAnchorsAndTelemetry = () => {
+      lenis?.resize();
+      if (preloaderDoneRef.current) {
+        ScrollTrigger.refresh();
+        ScrollTrigger.update();
+      }
+      const docLimit = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      const activeLimit = lenis?.limit || docLimit;
+      refreshSectionAnchors(activeLimit);
+      commitOceanTelemetry(lenis?.scroll ?? window.scrollY, activeLimit);
     };
 
-    void initScroll();
+    const initTimer = window.setTimeout(() => {
+      syncAnchorsAndTelemetry();
+      onScrollReadyRef.current?.();
+    }, 60);
+    window.addEventListener('load', syncAnchorsAndTelemetry);
+
+    let resizeTimer = 0;
+    const handleResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(syncAnchorsAndTelemetry, 160);
+    };
+    window.addEventListener('resize', handleResize);
+
+    let lastContainerHeight = container.scrollHeight;
+    const containerResizeObserver = new ResizeObserver(() => {
+      const nextHeight = container.scrollHeight;
+      if (nextHeight === lastContainerHeight) return;
+      lastContainerHeight = nextHeight;
+      handleResize();
+    });
+    containerResizeObserver.observe(container);
 
     return () => {
-      isDisposed = true;
+      window.clearTimeout(initTimer);
+      window.clearTimeout(resizeTimer);
+      if (reducedMotionRaf !== null) {
+        window.cancelAnimationFrame(reducedMotionRaf);
+      }
+      containerResizeObserver.disconnect();
+      window.removeEventListener('load', syncAnchorsAndTelemetry);
+      window.removeEventListener('resize', handleResize);
+      if (handleReducedMotionScroll) {
+        window.removeEventListener('scroll', handleReducedMotionScroll);
+      }
+      if (onGsapTick) {
+        gsap.ticker.remove(onGsapTick);
+        gsap.ticker.lagSmoothing(500, 33);
+      }
+      if (lenis && onLenisScroll) {
+        lenis.off('scroll', onLenisScroll);
+      }
+      ctx.revert();
+      lenis?.destroy();
+      lenisRef.current = null;
       document.documentElement.style.overflow = '';
-      cleanup?.();
     };
-  }, [refreshSectionAnchors, updateOceanTelemetry]);
+  }, [commitOceanTelemetry, refreshSectionAnchors]);
 
   return {
     scrollContainerRef,
-    depth,
+    oceanZone,
     activeSectionId,
-    fishPose,
     isPreloaderDone,
     handleLayoutChange,
     handleModalOpenChange,

@@ -4,6 +4,12 @@ export type ThemeMode = 'light' | 'dark';
 
 export type OceanZoneKey = 'surface' | 'twilight' | 'midnight' | 'abyss';
 
+export interface OceanZoneState {
+  zone: OceanZoneKey;
+  zoneLabel: string;
+  isLightSurface: boolean;
+}
+
 export interface DepthMetrics {
   progress: number;
   depthMeters: number;
@@ -261,7 +267,6 @@ export interface WreckRibSpec {
 export interface NavbarProps {
   isLightSurface: boolean;
   theme: ThemeMode;
-  depthMeters: number;
   activeSectionId: string;
   onToggleTheme: () => void;
   onNavigate: (targetSelector: string) => void;
@@ -270,7 +275,6 @@ export interface NavbarProps {
 
 export interface DepthGaugeRailProps {
   isSunlitSurface: boolean;
-  depthMeters: number;
   activeSectionId: string;
   onNavigateClick: (
     event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
@@ -281,7 +285,6 @@ export interface DepthGaugeRailProps {
 export interface MobileNavOverlayProps {
   isVisible: boolean;
   theme: ThemeMode;
-  depthMeters: number;
   activeSectionId: string;
   onToggleTheme: () => void;
   onClose: () => void;
@@ -325,13 +328,7 @@ export interface OceanPreloaderProps {
   onComplete: () => void;
 }
 
-export interface OceanFishCompanionProps {
-  pose: FishPose;
-  depthMeters: number;
-}
-
 export interface DepthCursorOverlayProps {
-  scrollProgress: number;
   isLightSurface: boolean;
   theme: ThemeMode;
 }

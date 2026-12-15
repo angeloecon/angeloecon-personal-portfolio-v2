@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { DEPTH_GAUGE_STOPS, DEPTH_RAIL_CONFIG } from '@/constants/navigation';
 import type { DepthGaugeRailProps } from '@/types/GlobalTypes';
-import { computeMinorTickPercents, formatDepthMeters } from '@/utils/oceanDepth';
+import { computeMinorTickPercents } from '@/utils/oceanDepth';
 
 const MINOR_TICK_PERCENTS = computeMinorTickPercents(
   DEPTH_GAUGE_STOPS.length,
@@ -13,7 +13,6 @@ const TOTAL_SEGMENTS = DEPTH_GAUGE_STOPS.length - 1;
 
 export function DepthGaugeRail({
   isSunlitSurface,
-  depthMeters,
   activeSectionId,
   onNavigateClick,
 }: DepthGaugeRailProps) {
@@ -37,7 +36,7 @@ export function DepthGaugeRail({
             : 'text-[#67e8f9] [text-shadow:0_0_12px_rgba(56,232,245,0.45)]'
         }`}
       >
-        {formatDepthMeters(depthMeters)}
+        0m
       </div>
 
       <div

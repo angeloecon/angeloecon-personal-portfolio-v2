@@ -4,13 +4,11 @@ import { X } from 'lucide-react';
 import { DEPTH_GAUGE_STOPS } from '@/constants/navigation';
 import { PORTFOLIO_PROFILE } from '@/data/portfolioData';
 import type { MobileNavOverlayProps } from '@/types/GlobalTypes';
-import { formatDepthMeters } from '@/utils/oceanDepth';
 import { ThemePillToggle } from './ThemePillToggle';
 
 export function MobileNavOverlay({
   isVisible,
   theme,
-  depthMeters,
   activeSectionId,
   onToggleTheme,
   onClose,
@@ -24,7 +22,8 @@ export function MobileNavOverlay({
       aria-label="Ocean depth navigation menu"
       data-testid="mobile-ocean-overlay"
       data-state={isVisible ? 'open' : 'closed'}
-      className={`mobile-nav-backdrop fixed inset-0 z-[5100] flex flex-col justify-between bg-[#031226]/86 px-6 py-6 text-[#edf8ff] backdrop-blur-[16px] min-[1360px]:hidden ${
+      data-lenis-prevent
+      className={`mobile-nav-backdrop fixed inset-0 z-[5100] flex flex-col justify-between overflow-y-auto bg-[#031226]/86 px-6 py-6 text-[#edf8ff] backdrop-blur-[16px] min-[1360px]:hidden ${
         isVisible ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
       }`}
     >
@@ -38,8 +37,11 @@ export function MobileNavOverlay({
           <span className="font-brand text-base font-bold tracking-[0.04em] text-white">
             {PORTFOLIO_PROFILE.name}
           </span>
-          <span className="mt-0.5 font-mono text-xs text-[#67e8f9] tabular-nums">
-            Current Depth · {formatDepthMeters(depthMeters)}
+          <span
+            data-testid="mobile-depth-readout"
+            className="mt-0.5 font-mono text-xs text-[#67e8f9] tabular-nums"
+          >
+            Current Depth · 0m
           </span>
         </div>
 

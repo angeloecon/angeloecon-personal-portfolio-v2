@@ -217,6 +217,7 @@ export function GallerySection({ onLayoutChange, onModalOpenChange }: GallerySec
             aria-modal="true"
             aria-labelledby="gallery-modal-title"
             data-testid="gallery-modal"
+            data-lenis-prevent
             className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-[#020711]/86 p-4 sm:p-6"
             onClick={handleCloseModal}
           >

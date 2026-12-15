@@ -632,14 +632,3 @@
     animation: none;
   }
 }
-
-/* Locomotive Scroll custom scrollbar styling for ocean aesthetic */
-.c-scrollbar {
-  z-index: 40;
-}
-
-.c-scrollbar_thumb {
-  background-color: rgba(125, 232, 247, 0.45);
-  width: 5px;
-  border-radius: 9999px;
-}

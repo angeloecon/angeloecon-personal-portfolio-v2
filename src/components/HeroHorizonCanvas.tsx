@@ -270,6 +270,7 @@ export function HeroHorizonCanvas({ theme, onReady }: HeroHorizonCanvasProps) {
     let currentNight = targetNightRef.current;
     let frameId = 0;
     let disposed = false;
+    let isVisible = true;
 
     function afterDraw(cb: () => void) {
       if (disposed) return;
@@ -373,7 +374,11 @@ export function HeroHorizonCanvas({ theme, onReady }: HeroHorizonCanvasProps) {
 
       renderer.render(scene, camera);
       notifyReady();
+      scheduleNext();
+    };
 
+    function scheduleNext() {
+      if (disposed || !isVisible) return;
       if (prefersReducedMotion && Math.abs(currentNight - targetNightRef.current) < 0.005) {
         frameId = window.setTimeout(tick, 180);
         return;
@@ -384,7 +389,26 @@ export function HeroHorizonCanvas({ theme, onReady }: HeroHorizonCanvasProps) {
       } else {
         frameId = requestAnimationFrame(tick);
       }
-    };
+    }
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const nextVisible = entry.isIntersecting;
+        if (nextVisible && !isVisible && !disposed) {
+          isVisible = true;
+          lastTimestamp = performance.now();
+          scheduleNext();
+        } else if (!nextVisible) {
+          isVisible = false;
+          cancelAnimationFrame(frameId);
+          clearTimeout(frameId);
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
+    intersectionObserver.observe(container);
 
     tick();
 
@@ -392,6 +416,7 @@ export function HeroHorizonCanvas({ theme, onReady }: HeroHorizonCanvasProps) {
       disposed = true;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
+      intersectionObserver.disconnect();
       resizeObserver.disconnect();
       if (!isTouchDevice) {
         window.removeEventListener('pointermove', handlePointerMove);

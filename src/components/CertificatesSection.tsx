@@ -107,6 +107,7 @@ export function CertificatesSection({ onModalOpenChange }: CertificatesSectionPr
             aria-modal="true"
             aria-labelledby="certificate-modal-title"
             data-testid="certificate-modal"
+            data-lenis-prevent
             className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-[#020814]/84 p-4 sm:p-6"
             onClick={handleClose}
           >

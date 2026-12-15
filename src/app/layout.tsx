@@ -5,7 +5,7 @@ import {
   IBM_Plex_Mono,
   Plus_Jakarta_Sans,
 } from 'next/font/google';
-import 'locomotive-scroll/locomotive-scroll.css';
+import 'lenis/dist/lenis.css';
 import { THEME_STORAGE_KEY } from '@/constants/navigation';
 import './globals.css';
 
