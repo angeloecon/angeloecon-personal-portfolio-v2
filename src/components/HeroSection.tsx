@@ -27,7 +27,8 @@ export function HeroSection({ theme, onNavigate, onSceneReady }: HeroSectionProp
             </p>
 
             <h1
-              className={`hero-animate mt-2.5 font-display text-[clamp(2.6rem,5.1vw,4.45rem)] font-bold leading-[1.12] tracking-[0.02em] transition-colors duration-500 ${
+              data-hero-brand-source
+              className={`hero-animate mt-2.5 w-fit whitespace-nowrap font-display text-[clamp(1.85rem,5.1vw,4.45rem)] font-bold leading-[1.12] tracking-[0.02em] transition-colors duration-500 ${
                 isDark ? 'text-[#f3fbff]' : 'text-[#07233b]'
               }`}
             >

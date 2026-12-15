@@ -4,7 +4,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { DEPTH_GAUGE_STOPS, LENIS_SCROLL_CONFIG } from '@/constants/navigation';
+import {
+  DEPTH_GAUGE_STOPS,
+  HERO_BRAND_DOCK_CONFIG,
+  LENIS_SCROLL_CONFIG,
+} from '@/constants/navigation';
 import type { OceanZoneState } from '@/types/GlobalTypes';
 import {
   computeDepthMetrics,
@@ -12,7 +16,16 @@ import {
   computeSectionAnchoredDepth,
 } from '@/utils/oceanDepth';
 import {
+  computeDockFlightStartPose,
+  computeHeroBrandFlightPose,
+  computeHeroBrandScale,
+  resolveHeroBrandDockTarget,
+  type HeroBrandPose,
+} from '@/utils/heroBrandMorph';
+import {
+  applyHeroBrandPhaseDom,
   createScrollDomCache,
+  measureLiveHeroBrandRects,
   syncCursorDepthDom,
   syncDepthGaugeDom,
   syncFishCompanionDom,
@@ -230,6 +243,10 @@ export function useOceanScroll(onScrollReady?: () => void) {
   const smoothedTiltRef = useRef(0);
   const sectionAnchorsRef = useRef<number[]>([]);
   const rawSectionTopsRef = useRef<number[]>([]);
+  const brandDockedTargetRef = useRef(false);
+  const brandFlightTweenRef = useRef<gsap.core.Tween | null>(null);
+  const brandFlightPoseRef = useRef<HeroBrandPose | null>(null);
+  const prefersReducedMotionRef = useRef(false);
   const latestTelemetryRef = useRef({
     railProgress: 0,
     depthMeters: 0,
@@ -247,6 +264,7 @@ export function useOceanScroll(onScrollReady?: () => void) {
     };
   });
   const [activeSectionId, setActiveSectionId] = useState<string>('hero');
+  const [isBrandDocked, setIsBrandDocked] = useState(false);
   const [isPreloaderDone, setIsPreloaderDone] = useState(false);
 
   useEffect(() => {
@@ -263,6 +281,93 @@ export function useOceanScroll(onScrollReady?: () => void) {
     const measured = measureSectionAnchors(container, docLimit);
     sectionAnchorsRef.current = measured.anchors;
     rawSectionTopsRef.current = measured.rawTops;
+  }, []);
+
+  const syncHeroBrandFlight = useCallback((scrollY: number) => {
+    const domCache = domCacheRef.current;
+    const rects = measureLiveHeroBrandRects(domCache);
+    if (!rects) return;
+
+    const shouldDock = resolveHeroBrandDockTarget(
+      scrollY,
+      rects.heroRect.top,
+      rects.navRect.top,
+      brandDockedTargetRef.current,
+    );
+
+    if (prefersReducedMotionRef.current) {
+      brandFlightTweenRef.current?.kill();
+      brandFlightTweenRef.current = null;
+      brandFlightPoseRef.current = null;
+      brandDockedTargetRef.current = shouldDock;
+      applyHeroBrandPhaseDom(domCache, shouldDock ? 'docked' : 'hero', undefined, true);
+      setIsBrandDocked((prev) => (prev === shouldDock ? prev : shouldDock));
+      return;
+    }
+
+    if (shouldDock === brandDockedTargetRef.current) {
+      if (!brandFlightTweenRef.current) {
+        applyHeroBrandPhaseDom(domCache, shouldDock ? 'docked' : 'hero');
+      }
+      return;
+    }
+
+    brandDockedTargetRef.current = shouldDock;
+    brandFlightTweenRef.current?.kill();
+
+    const targetScale = computeHeroBrandScale(rects.heroRect.fontSize, rects.navRect.fontSize);
+    const startPose: HeroBrandPose =
+      brandFlightPoseRef.current ??
+      (shouldDock
+        ? computeDockFlightStartPose(rects.heroRect, rects.navRect)
+        : {
+            x: rects.navRect.left,
+            y: rects.navRect.top,
+            scale: targetScale,
+          });
+
+    if (!shouldDock) {
+      setIsBrandDocked(false);
+    }
+
+    brandFlightPoseRef.current = startPose;
+    applyHeroBrandPhaseDom(domCache, 'morphing', startPose);
+
+    const progressProxy = { t: 0 };
+    brandFlightTweenRef.current = gsap.to(progressProxy, {
+      t: 1,
+      duration: HERO_BRAND_DOCK_CONFIG.flightDurationSec,
+      ease: 'power3.out',
+      onUpdate: () => {
+        const liveRects = measureLiveHeroBrandRects(domCache);
+        if (!liveRects) return;
+        const liveScale = computeHeroBrandScale(
+          liveRects.heroRect.fontSize,
+          liveRects.navRect.fontSize,
+        );
+        const endPose: HeroBrandPose = shouldDock
+          ? {
+              x: liveRects.navRect.left,
+              y: liveRects.navRect.top,
+              scale: liveScale,
+            }
+          : {
+              x: liveRects.heroRect.left,
+              y: liveRects.heroRect.top,
+              scale: 1,
+            };
+
+        const nextPose = computeHeroBrandFlightPose(startPose, endPose, progressProxy.t);
+        brandFlightPoseRef.current = nextPose;
+        applyHeroBrandPhaseDom(domCache, 'morphing', nextPose);
+      },
+      onComplete: () => {
+        brandFlightTweenRef.current = null;
+        brandFlightPoseRef.current = null;
+        applyHeroBrandPhaseDom(domCache, shouldDock ? 'docked' : 'hero');
+        setIsBrandDocked(shouldDock);
+      },
+    });
   }, []);
 
   const commitOceanTelemetry = useCallback(
@@ -312,6 +417,7 @@ export function useOceanScroll(onScrollReady?: () => void) {
         anchored.depthMeters,
       );
       syncCursorDepthDom(domCache, anchored.progress);
+      syncHeroBrandFlight(scrollY);
 
       setOceanZone((prev) =>
         prev.zone === anchored.zone && prev.isLightSurface === anchored.isLightSurface
@@ -326,7 +432,7 @@ export function useOceanScroll(onScrollReady?: () => void) {
         prev === anchored.activeSectionId ? prev : anchored.activeSectionId,
       );
     },
-    [refreshSectionAnchors],
+    [refreshSectionAnchors, syncHeroBrandFlight],
   );
 
   const handleLayoutChange = useCallback(() => {
@@ -439,6 +545,8 @@ export function useOceanScroll(onScrollReady?: () => void) {
     window.scrollTo(0, 0);
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    prefersReducedMotionRef.current = prefersReducedMotion;
+    let isEffectActive = true;
     if (!preloaderDoneRef.current) {
       document.documentElement.style.overflow = 'hidden';
       if (!prefersReducedMotion && !heroRevealedRef.current) {
@@ -481,7 +589,7 @@ export function useOceanScroll(onScrollReady?: () => void) {
       onGsapTick = (time: number) => {
         lenis?.raf(time * 1000);
       };
-      gsap.ticker.add(onGsapTick);
+      gsap.ticker.add(onGsapTick, false, true);
       gsap.ticker.lagSmoothing(0);
     } else {
       handleReducedMotionScroll = () => {
@@ -521,6 +629,11 @@ export function useOceanScroll(onScrollReady?: () => void) {
       onScrollReadyRef.current?.();
     }, 60);
     window.addEventListener('load', syncAnchorsAndTelemetry);
+    document.fonts?.ready.then(() => {
+      if (isEffectActive) {
+        syncAnchorsAndTelemetry();
+      }
+    });
 
     let resizeTimer = 0;
     const handleResize = () => {
@@ -539,6 +652,7 @@ export function useOceanScroll(onScrollReady?: () => void) {
     containerResizeObserver.observe(container);
 
     return () => {
+      isEffectActive = false;
       window.clearTimeout(initTimer);
       window.clearTimeout(resizeTimer);
       if (reducedMotionRaf !== null) {
@@ -557,6 +671,9 @@ export function useOceanScroll(onScrollReady?: () => void) {
       if (lenis && onLenisScroll) {
         lenis.off('scroll', onLenisScroll);
       }
+      brandFlightTweenRef.current?.kill();
+      brandFlightTweenRef.current = null;
+      brandFlightPoseRef.current = null;
       ctx.revert();
       lenis?.destroy();
       lenisRef.current = null;
@@ -568,6 +685,7 @@ export function useOceanScroll(onScrollReady?: () => void) {
     scrollContainerRef,
     oceanZone,
     activeSectionId,
+    isBrandDocked,
     isPreloaderDone,
     handleLayoutChange,
     handleModalOpenChange,

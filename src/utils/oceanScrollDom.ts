@@ -1,6 +1,16 @@
 import { DEPTH_RAIL_CONFIG } from '@/constants/navigation';
-import type { FishPose } from '@/types/GlobalTypes';
+import type {
+  BrandRectMetrics,
+  FishPose,
+  HeroBrandDockPhase,
+} from '@/types/GlobalTypes';
+import type { HeroBrandPose } from './heroBrandMorph';
 import { computeCursorDepthProfile, formatDepthMeters } from './oceanDepth';
+
+export interface LiveHeroBrandRects {
+  heroRect: BrandRectMetrics;
+  navRect: BrandRectMetrics;
+}
 
 export interface ScrollDomCache {
   rootZoneEl: HTMLElement | null;
@@ -16,6 +26,9 @@ export interface ScrollDomCache {
   cursorFlashlightEl: HTMLElement | null;
   cursorOverlayEl: HTMLElement | null;
   cursorRingEl: HTMLElement | null;
+  heroBrandSourceEl: HTMLElement | null;
+  navBrandTargetEl: HTMLElement | null;
+  heroBrandMorphEl: HTMLElement | null;
 }
 
 export function createScrollDomCache(): ScrollDomCache {
@@ -33,6 +46,9 @@ export function createScrollDomCache(): ScrollDomCache {
     cursorFlashlightEl: null,
     cursorOverlayEl: null,
     cursorRingEl: null,
+    heroBrandSourceEl: null,
+    navBrandTargetEl: null,
+    heroBrandMorphEl: null,
   };
 }
 
@@ -188,5 +204,105 @@ export function syncCursorDepthDom(
             profile.flashlightIntensity * 0.35
           ).toFixed(2)})`
         : 'none';
+  }
+}
+
+export function measureLiveHeroBrandRects(
+  cache: ScrollDomCache,
+): LiveHeroBrandRects | null {
+  const heroEl = resolveCachedEl(cache, 'heroBrandSourceEl', '[data-hero-brand-source]');
+  const navEl = resolveCachedEl(cache, 'navBrandTargetEl', '[data-hero-brand-target]');
+  if (!heroEl || !navEl) return null;
+
+  const heroRect = heroEl.getBoundingClientRect();
+  const heroStyle = window.getComputedStyle(heroEl);
+  let activeTranslateX = 0;
+  let activeTranslateY = 0;
+  if (heroStyle.transform && heroStyle.transform !== 'none') {
+    const matrix = new DOMMatrixReadOnly(heroStyle.transform);
+    activeTranslateX = matrix.m41;
+    activeTranslateY = matrix.m42;
+  }
+
+  const navRect = navEl.getBoundingClientRect();
+  const navStyle = window.getComputedStyle(navEl);
+
+  return {
+    heroRect: {
+      left: heroRect.left - activeTranslateX,
+      top: heroRect.top - activeTranslateY,
+      fontSize: parseFloat(heroStyle.fontSize) || 64,
+    },
+    navRect: {
+      left: navRect.left,
+      top: navRect.top,
+      fontSize: parseFloat(navStyle.fontSize) || 18,
+    },
+  };
+}
+
+export function applyHeroBrandPhaseDom(
+  cache: ScrollDomCache,
+  phase: HeroBrandDockPhase,
+  pose?: HeroBrandPose,
+  reducedMotion = false,
+): void {
+  const heroEl = resolveCachedEl(cache, 'heroBrandSourceEl', '[data-hero-brand-source]');
+  const navEl = resolveCachedEl(cache, 'navBrandTargetEl', '[data-hero-brand-target]');
+  const morphEl = resolveCachedEl(cache, 'heroBrandMorphEl', '[data-testid="hero-brand-morph"]');
+
+  if (reducedMotion) {
+    if (heroEl) heroEl.style.visibility = 'visible';
+    if (morphEl) {
+      morphEl.style.visibility = 'hidden';
+      morphEl.style.opacity = '0';
+      morphEl.dataset.morphPhase = phase;
+    }
+    if (navEl) {
+      const docked = phase === 'docked';
+      navEl.style.opacity = docked ? '1' : '0';
+      navEl.style.pointerEvents = docked ? 'auto' : 'none';
+    }
+    return;
+  }
+
+  if (phase === 'hero') {
+    if (heroEl) heroEl.style.visibility = 'visible';
+    if (morphEl) {
+      morphEl.style.visibility = 'hidden';
+      morphEl.style.opacity = '0';
+      morphEl.dataset.morphPhase = 'hero';
+    }
+    if (navEl) {
+      navEl.style.opacity = '0';
+      navEl.style.pointerEvents = 'none';
+    }
+    return;
+  }
+
+  if (phase === 'docked') {
+    if (heroEl) heroEl.style.visibility = 'hidden';
+    if (morphEl) {
+      morphEl.style.visibility = 'hidden';
+      morphEl.style.opacity = '0';
+      morphEl.dataset.morphPhase = 'docked';
+    }
+    if (navEl) {
+      navEl.style.opacity = '1';
+      navEl.style.pointerEvents = 'auto';
+    }
+    return;
+  }
+
+  if (heroEl) heroEl.style.visibility = 'hidden';
+  if (navEl) {
+    navEl.style.opacity = '0';
+    navEl.style.pointerEvents = 'none';
+  }
+  if (morphEl && pose) {
+    morphEl.style.visibility = 'visible';
+    morphEl.style.opacity = '1';
+    morphEl.style.transform = `translate3d(${pose.x.toFixed(2)}px, ${pose.y.toFixed(2)}px, 0) scale(${pose.scale.toFixed(4)})`;
+    morphEl.dataset.morphPhase = 'morphing';
   }
 }

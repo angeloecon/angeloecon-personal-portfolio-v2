@@ -21,11 +21,18 @@ export {
   createRandomBubbleBurst,
   drawBubbleParticle,
 } from './oceanEffects';
+export {
+  computeDockFlightStartPose,
+  computeHeroBrandFlightPose,
+  computeHeroBrandScale,
+  resolveHeroBrandDockTarget,
+} from './heroBrandMorph';
 export { filterGalleryItems } from './gallery';
 export { escapeHtml, sanitizeHeaderValue, validateContactForm } from './validation';
 export type {
   AmbientFishLaneSpec,
   AnglerFishRevealState,
+  BrandRectMetrics,
   BurstBubbleParticle,
   ContactFormValidation,
   ContactFormValues,
@@ -33,6 +40,8 @@ export type {
   DepthGaugeStop,
   DepthMetrics,
   FishPose,
+  HeroBrandDockPhase,
+  HeroBrandMorphState,
   OceanZoneKey,
   SectionAnchoredDepth,
   SkyParallaxTarget,

@@ -10,6 +10,22 @@ export interface OceanZoneState {
   isLightSurface: boolean;
 }
 
+export interface BrandRectMetrics {
+  left: number;
+  top: number;
+  fontSize: number;
+}
+
+export type HeroBrandDockPhase = 'hero' | 'morphing' | 'docked';
+
+export interface HeroBrandMorphState {
+  phase: HeroBrandDockPhase;
+  progress: number;
+  x: number;
+  y: number;
+  scale: number;
+}
+
 export interface DepthMetrics {
   progress: number;
   depthMeters: number;
@@ -268,6 +284,7 @@ export interface NavbarProps {
   isLightSurface: boolean;
   theme: ThemeMode;
   activeSectionId: string;
+  isBrandDocked: boolean;
   onToggleTheme: () => void;
   onNavigate: (targetSelector: string) => void;
   onMobileMenuOpenChange: (isOpen: boolean) => void;

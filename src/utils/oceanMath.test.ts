@@ -9,7 +9,10 @@ import {
   computeCursorDepthProfile,
   computeDepthMetrics,
   computeEquirectangularXScale,
+  computeDockFlightStartPose,
   computeFishPose,
+  computeHeroBrandFlightPose,
+  computeHeroBrandScale,
   computePlanetarySpinStep,
   computePreloaderWaveOffset,
   computeSectionAnchoredDepth,
@@ -19,6 +22,7 @@ import {
   filterGalleryItems,
   formatDepthMeters,
   resolveActiveDepthStop,
+  resolveHeroBrandDockTarget,
   validateContactForm,
 } from './oceanMath';
 import { Gallery_Groups_alt, TECH_STACK_BUBBLES } from '../data/portfolioData';
@@ -346,4 +350,35 @@ test('computeSunkenShipParallax returns bounded subtle 3D offsets for pointer an
   const leftBottom = computeSunkenShipParallax(-2, -2, 0);
   assert.ok(leftBottom.cameraX < 0 && leftBottom.cameraX >= -1.2);
   assert.ok(leftBottom.cameraY > rightTop.cameraY);
+});
+
+test('resolveHeroBrandDockTarget triggers cleanly near navbar with hysteresis and computeHeroBrandFlightPose interpolates FLIP flight', () => {
+  const navTop = 20;
+
+  assert.equal(resolveHeroBrandDockTarget(0, 310, navTop, false), false);
+  assert.equal(resolveHeroBrandDockTarget(180, 130, navTop, false), false);
+  assert.equal(resolveHeroBrandDockTarget(230, 80, navTop, false), true);
+
+  // Hysteresis band between navTop + 64 (84) and navTop + 96 (116) holds docked state
+  assert.equal(resolveHeroBrandDockTarget(210, 100, navTop, true), true);
+  assert.equal(resolveHeroBrandDockTarget(185, 125, navTop, true), false);
+  assert.equal(resolveHeroBrandDockTarget(10, 80, navTop, true), false);
+
+  const scale = computeHeroBrandScale(71.2, 18);
+  const start = computeDockFlightStartPose(
+    { left: 124, top: 80, fontSize: 71.2 },
+    { left: 28, top: 20, fontSize: 18 },
+  );
+  const end = { x: 28, y: 20, scale };
+
+  const mid = computeHeroBrandFlightPose(start, end, 0.5);
+  assert.equal(mid.x, 76);
+  assert.equal(mid.y, 50);
+  assert.ok(mid.scale < 1 && mid.scale > scale);
+
+  const clampedStart = computeDockFlightStartPose(
+    { left: 124, top: -400, fontSize: 71.2 },
+    { left: 28, top: 20, fontSize: 18 },
+  );
+  assert.equal(clampedStart.y, 4);
 });

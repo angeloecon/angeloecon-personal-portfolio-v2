@@ -13,6 +13,7 @@ export function Navbar({
   isLightSurface,
   theme,
   activeSectionId,
+  isBrandDocked,
   onToggleTheme,
   onNavigate,
   onMobileMenuOpenChange,
@@ -48,9 +49,13 @@ export function Navbar({
       >
         <a
           href="#hero"
+          data-hero-brand-target
+          data-docked={isBrandDocked ? 'true' : 'false'}
           aria-label={`${PORTFOLIO_PROFILE.name} — Back to 0m Surface`}
+          aria-hidden={!isBrandDocked}
+          tabIndex={isBrandDocked ? 0 : -1}
           onClick={(e) => handleNavigateClick(e, '#hero')}
-          className={`pointer-events-auto inline-flex items-center font-brand text-base font-bold tracking-[0.04em] whitespace-nowrap transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400 sm:text-lg ${
+          className={`pointer-events-none opacity-0 inline-flex items-center whitespace-nowrap font-display text-base font-bold leading-[1.12] tracking-[0.02em] transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400 sm:text-lg ${
             isSunlitSurface
               ? 'text-[#07233b] [text-shadow:0_1px_12px_rgba(220,243,251,0.85)] hover:text-[#0b4768]'
               : 'text-[#f3fbff] [text-shadow:0_2px_14px_rgba(2,10,24,0.72)] hover:text-[#7ef2fc]'
@@ -90,6 +95,17 @@ export function Navbar({
           </button>
         </div>
       </header>
+
+      <span
+        aria-hidden="true"
+        data-testid="hero-brand-morph"
+        data-morph-phase="hero"
+        className={`pointer-events-none invisible fixed top-0 left-0 z-[5001] origin-top-left select-none whitespace-nowrap font-display text-[clamp(1.85rem,5.1vw,4.45rem)] font-bold leading-[1.12] tracking-[0.02em] opacity-0 will-change-transform ${
+          theme === 'dark' ? 'text-[#f3fbff]' : 'text-[#07233b]'
+        }`}
+      >
+        {PORTFOLIO_PROFILE.name}
+      </span>
 
       <DepthGaugeRail
         isSunlitSurface={isSunlitSurface}

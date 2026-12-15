@@ -27,6 +27,7 @@ export function PortfolioApp() {
     scrollContainerRef,
     oceanZone,
     activeSectionId,
+    isBrandDocked,
     isPreloaderDone,
     handleLayoutChange,
     handleModalOpenChange,
@@ -46,6 +47,7 @@ export function PortfolioApp() {
         isLightSurface={oceanZone.isLightSurface}
         theme={theme}
         activeSectionId={activeSectionId}
+        isBrandDocked={isBrandDocked}
         onToggleTheme={toggleTheme}
         onNavigate={handleNavigate}
         onMobileMenuOpenChange={handleModalOpenChange}

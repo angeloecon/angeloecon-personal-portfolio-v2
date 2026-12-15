@@ -27,6 +27,13 @@ export const LENIS_SCROLL_CONFIG = {
   navigateDurationSec: 1.05,
 } as const;
 
+export const HERO_BRAND_DOCK_CONFIG = {
+  dockOffsetBelowNavPx: 64,
+  undockOffsetBelowNavPx: 96,
+  minScrollToDockPx: 24,
+  flightDurationSec: 0.48,
+} as const;
+
 export const DEPTH_GAUGE_STOPS: readonly DepthGaugeStop[] = [
   { id: 'hero', href: '#hero', depthMeters: 0, depthLabel: '0m', shortDepthLabel: '0m', label: 'Surface' },
   { id: 'tech-stack', href: '#tech-stack', depthMeters: 200, depthLabel: '200m', shortDepthLabel: '200m', label: 'Tech Stack' },
